@@ -135,10 +135,11 @@ h3{font-size:14px;margin:12px 0 6px}
 #net-wealth-tax-summary .net-wealth-tax-table td:first-child{width:31%;min-width:0}
 #net-wealth-tax-summary .net-wealth-tax-table th:nth-child(2),
 #net-wealth-tax-summary .net-wealth-tax-table td:nth-child(2){width:69%;min-width:0;line-height:1.55}
-table{width:100%;border-collapse:collapse;min-width:720px;font-size:12.5px}
+table{width:100%;border-collapse:collapse;min-width:0;font-size:12.5px}
 td,th{padding:10px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-td:first-child,th:first-child{text-align:left;white-space:normal;min-width:190px}
-th{background:#f6f9fe;color:#5c6a82;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+td:first-child,th:first-child{text-align:left;white-space:normal;min-width:130px}
+th{background:#f6f9fe;color:#5c6a82;font-size:11px;letter-spacing:.02em;font-weight:800;white-space:normal;line-height:1.3;vertical-align:bottom;overflow-wrap:break-word}
+td{vertical-align:top}
 tr.highlight-col td.active-td, th.active-th{background:#f0f5ff}
 .tip{display:block;font-size:11px;color:var(--muted);font-weight:400}
 
@@ -217,6 +218,37 @@ summary{font-weight:750;cursor:pointer}
 .compliance-footer{margin-top:14px;padding:12px 14px;background:#f4f8f7;border:1px solid #d8eae4;border-radius:10px;font-size:12px;color:#31594f}
 @media(max-width:780px){.case-grid,.compliance-grid{grid-template-columns:1fr}}
 
+
+/* ===== Recommendation block ===== */
+.rec{border-top:5px solid var(--teal);margin-bottom:8px}
+.rec-verdict{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;background:var(--teal-soft);border:1px solid #bfe6dc;border-radius:12px;padding:14px 16px;margin:10px 0 14px}
+.rec-verdict .big{font-size:19px;font-weight:800;letter-spacing:-.02em;color:#075e4b}
+.rec-verdict p{margin:4px 0 0;color:#17483d;font-size:13.5px;max-width:980px}
+.rec-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.rec-kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff}
+.rec-kpi .l{font-size:12px;color:var(--muted);font-weight:700}
+.rec-kpi .n{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:2px 0}
+.rec-kpi .d{font-size:12px;color:var(--muted);line-height:1.45}
+.rec-two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+.wf{width:100%;min-width:0}.wf td{padding:7px 9px;white-space:normal}.wf td:last-child{text-align:right;white-space:nowrap;font-weight:700}
+.wf tr.tot td{border-top:2px solid var(--ink);font-weight:800}
+.neg{color:var(--red)}.pos{color:var(--teal)}
+.rec ul.plain{margin:6px 0 0;padding-left:18px}.rec ul.plain li{margin:5px 0}
+.rec tr.pick td{background:var(--teal-soft)}
+.rec .pill{display:inline-block;border-radius:99px;padding:1px 9px;font-size:11px;font-weight:800;background:var(--teal);color:#fff;margin-left:6px}
+.rec .pill.warn{background:var(--amber)}
+.rec details{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fafcff}
+.rec details summary{cursor:pointer;font-weight:700}
+.rec dl{margin:8px 0 0;display:grid;grid-template-columns:200px 1fr;gap:6px 14px}.rec dt{font-weight:700}.rec dd{margin:0;color:var(--muted)}
+@media(max-width:980px){.rec-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.rec-two{grid-template-columns:1fr}.rec dl{grid-template-columns:1fr}}
+
+.snap-row.sub,.m-row.sub{padding-left:14px;font-size:12px}.snap-row.sub .snap-lbl,.m-row.sub .m-lbl{color:var(--muted)}
+.snap-row.hl,.m-row.hl{background:var(--teal-soft);border-radius:8px;padding:7px 8px;margin:2px -4px;font-weight:800}
+.snap-row.hl .snap-val,.m-row.hl .m-val{font-size:15px}
+
+.sec-h{font-size:11.5px;font-weight:800;color:var(--blue);margin:12px 0 2px;padding-bottom:3px;border-bottom:2px solid var(--blue-soft);letter-spacing:.02em}
+.snap-row.tot,.m-row.tot{font-weight:800}
+.snap-row.tot .snap-lbl,.m-row.tot .m-lbl{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -237,6 +269,7 @@ summary{font-weight:750;cursor:pointer}
     </div>
   </div>
   <nav>
+    <a href="#recommendation">★ Recommendation</a>
     <a href="#strategies">01 · Six Transaction Cases</a>
     <a href="#inputs">02 · Assumptions & Price Trajectory</a>
     <a href="#analytics">03 · Investment vs. Returns & Risk Pane</a>
@@ -255,6 +288,36 @@ summary{font-weight:750;cursor:pointer}
   <div class="notice">
     <b>Planning tool, not tax or legal advice:</b> All inputs and price trajectories are editable. Figures are educational estimates and do not verify your grant agreement, 409A/merchant banker valuation, cashless settlement mechanics, or FEMA/LRS eligibility.
   </div>
+
+  <!-- RECOMMENDATION -->
+  <section class="card rec" id="recommendation">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-end">
+      <div><h2 style="font-size:21px">Recommendation — what to do, what it costs, what you get</h2>
+      <p class="note" style="margin:2px 0 0">Updates live from your inputs below. Pick the exit date you want to judge the outcome at.</p></div>
+      <label style="font-size:12px;font-weight:700">Judge outcome at: <select id="recHorizon" style="padding:6px 8px;border:1px solid #cfd8e6;border-radius:8px"></select></label>
+    </div>
+    <div id="recVerdict"></div>
+    <div class="rec-kpis" id="recKpis"></div>
+    <div class="rec-two">
+      <div><h3>Opportunity cost in plain words</h3><ul class="plain" id="recPlain"></ul></div>
+      <div><h3>Option 2 · Case 1 — where your money goes (today)</h3><table class="wf" id="recWaterfall"></table></div>
+    </div>
+    <h3>All six cases, side by side (baseline = take the buyback, keep the rest as options, pay no fresh cash)</h3>
+    <div class="tablewrap"><table id="recTable"></table></div>
+    <p class="note" style="margin-top:8px" id="recMethod"></p>
+    <details><summary>Glossary — what each term means</summary>
+      <dl>
+        <dt>Strike / exercise price</dt><dd>What you pay the company per share to convert an option into a share.</dd>
+        <dt>FMV (fair market value)</dt><dd>The value India taxes you on at exercise. Spread = FMV − strike.</dd>
+        <dt>Perquisite tax</dt><dd>Salary-slab tax on the spread, due in the year you exercise. It is paid in cash even though the shares cannot be sold yet.</dd>
+        <dt>TCS</dt><dd>20% collected by your bank on money sent abroad above ₹10 lakh/year. Not a cost: you claim it back in your return, but it ties up cash until then.</dd>
+        <dt>LTCG / STCG</dt><dd>Capital-gains tax on growth after exercise, on the rise above the exercise-date FMV. Long-term (over 24 months) is taxed lower.</dd>
+        <dt>Cash committed</dt><dd>Fresh cash you send today plus the buyback cash you give up versus the baseline. This is the true amount at work, so ROI divides by it.</dd>
+        <dt>ROI / annualised</dt><dd>Extra after-tax wealth versus the baseline, divided by cash committed. Annualised spreads it over the years to the exit date.</dd>
+        <dt>Risk-adjusted score</dt><dd>Projected wealth × (1 − risk score ÷ 200). A simple tie-breaker, not a forecast.</dd>
+      </dl>
+    </details>
+  </section>
 
   <!-- Top Snapshot: all six transaction cases -->
   <div class="grid kpis" id="topSnapshotGrid"></div>
@@ -332,6 +395,7 @@ summary{font-weight:750;cursor:pointer}
         <div class="field"><label>Normal exercise window remaining (years)</label><input id="window" type="number" value="3"></div>
         <div class="field"><label>Post-termination exercise period (days)</label><input id="days" type="number" value="90"></div>
         <div class="field"><label>Cashless exercise after leaving?</label><select id="formerCash"><option value="unknown">Unknown / not confirmed</option><option value="yes">Yes, confirmed in writing</option><option value="no">No</option></select></div>
+        <div class="field"><label>Most fresh cash you can commit this year (₹) — used by the Recommendation</label><input id="commit" type="number" value="5000000"></div>
         <div class="field"><label>Liquid cash buffer for emergency exercise (₹)</label><input id="buffer" type="number" value="1000000"></div>
         <div class="field"><label>Estimated layoff / service-exit probability (%)</label><input id="layoff" type="number" value="15"></div>
         <div class="field"><label>Former employees eligible for future buyback?</label><select id="formerBuy"><option value="unknown">Unknown / not confirmed</option><option value="yes">Yes, confirmed</option><option value="no">No</option></select></div>
@@ -554,10 +618,10 @@ summary{font-weight:750;cursor:pointer}
     </div>
     <div class="svg-wrap" id="taxBreakdownChart"></div>
     <div class="legend">
-      <div class="leg-item"><span class="leg-swatch" style="background:#2c52d4"></span>Perquisite Tax Paid Today (Salary Slab)</div>
-      <div class="leg-item"><span class="leg-swatch" style="background:#7c3aed"></span>Perquisite Tax Paid at Exit (Salary Slab)</div>
-      <div class="leg-item"><span class="leg-swatch" style="background:#0a8f74"></span>Capital Gains Tax at Exit (LTCG / STCG)</div>
-      <div class="leg-item"><span class="leg-swatch" style="background:#d97706"></span>LRS TCS Outflow Today (20% Recoverable Credit)</div>
+      <div class="leg-item"><span class="leg-swatch" style="background:#2c52d4"></span>NOW · Perquisite tax on exercise (salary slab)</div>
+      <div class="leg-item"><span class="leg-swatch" style="background:#7c3aed"></span>EXIT · Perquisite tax when the remaining options are exercised</div>
+      <div class="leg-item"><span class="leg-swatch" style="background:#0a8f74"></span>EXIT · Capital gains tax on sale (LTCG / STCG)</div>
+      <div class="leg-item"><span class="leg-swatch" style="background:#d97706"></span>NOW · LRS TCS cash outflow (recoverable credit, stacked on the NOW bar)</div>
     </div>
     <p class="note" id="taxChartNote" style="margin-top:10px"></p>
   </div>
@@ -604,7 +668,7 @@ summary{font-weight:750;cursor:pointer}
       <div style="background:#f4fbf8;border:1px solid #cdece1;border-radius:11px;padding:12px 14px;font-size:12.5px">
         <b style="color:var(--teal);display:block;margin-bottom:4px">1. Why Early Exercise Saves Tax (Options 2 & 3)</b>
         <ul style="margin:0;padding-left:16px;color:#2b3a4a;line-height:1.45">
-          <li><b>Perquisite Tax Locked Low:</b> Taxed today at marginal slab (~35.88%) only on today's spread (<b><span class="lbl-fmv">$10.20</span> − <span class="lbl-strike">$2.55</span></b>).</li>
+          <li><b>Perquisite Tax Locked Low:</b> Taxed today at marginal slab (~<span class="lbl-marg">35.88</span>%) only on today's spread (<b><span class="lbl-fmv">$10.20</span> − <span class="lbl-strike"><span class="lbl-strike">$2.68</span></span></b>).</li>
           <li><b>Future Growth Taxed as LTCG:</b> Appreciation from <span class="lbl-fmv">$10.20</span> to <span class="lbl-future-exit">$30.00</span> is taxed at <b><span class="lbl-ltcg-eff">14.95%</span> LTCG</b> (12.5% + surcharge & cess) once held &gt;24 months—saving ~21 percentage points of tax on every dollar of upside.</li>
           <li><b>Starts the 24-Month LTCG Clock Today:</b> Holding period begins on allotment date upon exercise, not grant or vesting date.</li>
         </ul>
@@ -612,7 +676,7 @@ summary{font-weight:750;cursor:pointer}
       <div style="background:#fff9f0;border:1px solid #f2dec0;border-radius:11px;padding:12px 14px;font-size:12.5px">
         <b style="color:var(--amber);display:block;margin-bottom:4px">2. The Trade-Off vs. Deferred Exercise (Options 1 & 4)</b>
         <ul style="margin:0;padding-left:16px;color:#2b3a4a;line-height:1.45">
-          <li><b>Deferred Exercise Tax Penalty:</b> If you wait until exit at <span class="lbl-future-exit">$30.00</span> to exercise, the <i>entire</i> spread (<b><span class="lbl-future-exit">$30.00</span> − <span class="lbl-strike">$2.55</span></b>) is taxed as salary perquisite at ~35.88%+.</li>
+          <li><b>Deferred Exercise Tax Penalty:</b> If you wait until exit at <span class="lbl-future-exit">$30.00</span> to exercise, the <i>entire</i> spread (<b><span class="lbl-future-exit">$30.00</span> − <span class="lbl-strike"><span class="lbl-strike">$2.68</span></span></b>) is taxed as salary perquisite at ~<span class="lbl-marg">35.88</span>%+.</li>
           <li><b>Downside / Illiquidity Risk of Early Exercise:</b> Paying perquisite tax upfront today is irreversible—if the share price later drops below <span class="lbl-fmv">$10.20</span> or stays private indefinitely, you cannot recover the upfront perquisite tax paid.</li>
         </ul>
       </div>
@@ -771,7 +835,7 @@ summary{font-weight:750;cursor:pointer}
 
 <script>
 const $=id=>document.getElementById(id);
-const baseIds=['shares','strike','fmv','buyPct','buyPrice','fx','fxSpreadPct','wireFeeUsd','regime','income','customRate','cess','ltcg','stcg','cgSurcharge','tcsRate','threshold','priorLrs','lrsLimit','window','days','formerCash','buffer','layoff','formerBuy','merchant','cashless','startup'];
+const baseIds=['shares','strike','fmv','buyPct','buyPrice','fx','fxSpreadPct','wireFeeUsd','regime','income','customRate','cess','ltcg','stcg','cgSurcharge','tcsRate','threshold','priorLrs','lrsLimit','window','days','formerCash','buffer','commit','layoff','formerBuy','merchant','cashless','startup'];
 const v=id=>Math.max(0,Number($(id).value)||0), s=id=>$(id).value;
 const inr=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
 const usd=n=>'$'+Math.round(n||0).toLocaleString('en-US');
@@ -781,10 +845,10 @@ const pct=n=>(n>=0?'+':'')+n.toFixed(1)+'%';
 // Editable timeline state
 let milestones = [
   { label: 'Dec 2026', price: 10.20, months: 0 },
-  { label: 'Dec 2027', price: 14.50, months: 12 },
-  { label: 'Dec 2028', price: 20.00, months: 24 },
-  { label: 'Dec 2029', price: 25.00, months: 36 },
-  { label: 'Dec 2030', price: 30.00, months: 48 }
+  { label: 'Dec 2027', price: 20.00, months: 12 },
+  { label: 'Dec 2028', price: 40.00, months: 24 },
+  { label: 'Dec 2029', price: 70.00, months: 36 },
+  { label: 'Dec 2030', price: 100.00, months: 48 }
 ];
 
 function renderTimelineInputs(){
@@ -1030,7 +1094,7 @@ function calc(){
   return {
     n, b, r, k, f, fx, buyNetINR, buyTaxINR, tRemINR, tAllINR,
     costRemUSD, costAllUSD, short2USD, tcs2INR, tcs3INR, fundsReq2INR, fundsReq3INR,
-    intrinsic1INR, intrinsic4INR, byOpt
+    intrinsic1INR, intrinsic4INR, byOpt, wealthAt
   };
 }
 
@@ -1080,9 +1144,9 @@ function renderTaxChart(c){
     { opt: 4, name: 'Option 4 · Do Nothing', perqToday: o4_perqToday, perqExit: o4_perqExit, cg: o4_cg, tcs: o4_tcs }
   ];
 
-  const maxVal = Math.max(1e6, ...data.map(d => Math.max(d.perqToday + d.perqExit + d.cg, showTcs ? d.tcs : 0))) * 1.24;
+  const maxVal = Math.max(1e6, ...data.map(d => Math.max(d.perqToday + (showTcs ? d.tcs : 0), d.perqExit + d.cg))) * 1.2;
 
-  const W = 860, H = 330, padL = 78, padR = 30, padT = 32, padB = 58;
+  const W = 860, H = 356, padL = 78, padR = 30, padT = 32, padB = 82;
   const plotW = W - padL - padR, plotH = H - padT - padB;
   const yScale = val => padT + plotH - (val / maxVal) * plotH;
   const zeroY = yScale(0);
@@ -1097,60 +1161,46 @@ function renderTaxChart(c){
 
   const groupW = plotW / 4;
   let barsSvg = '';
+  const BW = 50, GAP = 10;
+  const segDraw = (x, segs, caption, subtotalLabel) => {
+    let curY = zeroY, total = 0;
+    segs.forEach(seg => {
+      if(seg.val > 0){
+        total += seg.val;
+        const h = (seg.val / maxVal) * plotH;
+        curY -= h;
+        barsSvg += `<rect x="${x}" y="${curY}" width="${BW}" height="${h}" fill="${seg.color}" stroke="#fff" stroke-width="0.8"><title>${seg.tag}: ${inr(seg.val)}</title></rect>`;
+        if(h >= 16) barsSvg += `<text x="${x + BW/2}" y="${curY + h/2 + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${crore(seg.val).replace('₹','').replace(' Cr','')}</text>`;
+      }
+    });
+    if(total > 0){
+      barsSvg += `<text x="${x + BW/2}" y="${curY - 5}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#131f37">${crore(total)}</text>`;
+    } else {
+      barsSvg += `<rect x="${x + 8}" y="${zeroY - 3}" width="${BW - 16}" height="3" rx="1.5" fill="#cbd5e1"/><text x="${x + BW/2}" y="${zeroY - 8}" text-anchor="middle" font-size="9.5" fill="#64718a">₹0</text>`;
+    }
+    barsSvg += `<text x="${x + BW/2}" y="${zeroY + 13}" text-anchor="middle" font-size="10" font-weight="800" fill="${caption === 'NOW' ? '#2c52d4' : '#7c3aed'}">${caption}</text>`;
+    return total;
+  };
 
   data.forEach((d, idx) => {
     const cx = padL + groupW * (idx + 0.5);
-    const permTotal = d.perqToday + d.perqExit + d.cg;
-    const barW = showTcs ? 44 : 58;
-    const permX = showTcs ? (cx - barW - 4) : (cx - barW / 2);
-
-    // Stacked segments for Permanent Income Tax:
-    // Bottom: perqToday (#2c52d4)
-    // Middle: perqExit (#7c3aed)
-    // Top: cg (#0a8f74)
-    let curY = zeroY;
-    const segs = [
-      { val: d.perqToday, color: '#2c52d4', tag: 'Perq Today' },
-      { val: d.perqExit, color: '#7c3aed', tag: 'Perq Exit' },
-      { val: d.cg, color: '#0a8f74', tag: isLTCG ? 'LTCG' : 'STCG' }
-    ];
-    segs.forEach(seg => {
-      if(seg.val > 0){
-        const h = (seg.val / maxVal) * plotH;
-        curY -= h;
-        barsSvg += `<rect x="${permX}" y="${curY}" width="${barW}" height="${h}" fill="${seg.color}" stroke="#fff" stroke-width="0.8"/>`;
-        if(h >= 16){
-          barsSvg += `<text x="${permX + barW/2}" y="${curY + h/2 + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${crore(seg.val).replace('₹','')}</text>`;
-        }
-      }
-    });
-
-    // Total permanent tax label above stack
-    barsSvg += `<text x="${permX + barW/2}" y="${curY - 15}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#131f37">${crore(permTotal)}</text>`;
-    barsSvg += `<text x="${permX + barW/2}" y="${curY - 4}" text-anchor="middle" font-size="9" font-weight="600" fill="#5c6a82">Total Tax</text>`;
-
-    // Side bar for LRS TCS (if enabled)
-    if(showTcs){
-      const tcsX = cx + 4;
-      if(d.tcs > 0){
-        const th = (d.tcs / maxVal) * plotH;
-        const ty = zeroY - th;
-        barsSvg += `<rect x="${tcsX}" y="${ty}" width="${barW}" height="${th}" rx="3" fill="#d97706" opacity="0.9"/>`;
-        barsSvg += `<text x="${tcsX + barW/2}" y="${ty - 15}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">${crore(d.tcs)}</text>`;
-        barsSvg += `<text x="${tcsX + barW/2}" y="${ty - 4}" text-anchor="middle" font-size="9" font-weight="600" fill="#b45309">TCS Credit</text>`;
-      } else {
-        barsSvg += `<rect x="${tcsX + 6}" y="${zeroY - 3}" width="${barW - 12}" height="3" rx="1.5" fill="#cbd5e1"/>`;
-        barsSvg += `<text x="${tcsX + barW/2}" y="${zeroY - 7}" text-anchor="middle" font-size="9" fill="#64718a">₹0 TCS</text>`;
-      }
-    }
-
-    // X-axis labels
-    barsSvg += `<text x="${cx}" y="${H - 32}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#131f37">${d.name}</text>`;
-    barsSvg += `<text x="${cx}" y="${H - 16}" text-anchor="middle" font-size="10" fill="#5c6a82">Perm. Tax: ${inr(permTotal)}${showTcs && d.tcs > 0 ? ' · TCS: ' + inr(d.tcs) : ''}</text>`;
+    const xNow = cx - BW - GAP / 2, xExit = cx + GAP / 2;
+    segDraw(xNow, [
+      { val: d.perqToday, color: '#2c52d4', tag: 'NOW · Perquisite tax on exercise' },
+      { val: showTcs ? d.tcs : 0, color: '#d97706', tag: 'NOW · LRS TCS (recoverable credit)' }
+    ], 'NOW');
+    segDraw(xExit, [
+      { val: d.perqExit, color: '#7c3aed', tag: 'EXIT · Perquisite tax on exercising the rest' },
+      { val: d.cg, color: '#0a8f74', tag: 'EXIT · ' + (isLTCG ? 'LTCG' : 'STCG') + ' on sale' }
+    ], 'EXIT');
+    barsSvg += `<line x1="${cx}" y1="${padT}" x2="${cx}" y2="${zeroY}" stroke="#eef2f8" stroke-dasharray="3 4"/>`;
+    barsSvg += `<text x="${cx}" y="${H - 30}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#131f37">${d.name}</text>`;
+    barsSvg += `<text x="${cx}" y="${H - 14}" text-anchor="middle" font-size="10" fill="#5c6a82">Now ${crore(d.perqToday)}${showTcs && d.tcs > 0 ? ' + TCS ' + crore(d.tcs) : ''}</text>`;
+    barsSvg += `<text x="${cx}" y="${H - 1}" text-anchor="middle" font-size="10" fill="#5c6a82">Exit ${crore(d.perqExit + d.cg)}</text>`;
   });
 
   $('taxBreakdownChart').innerHTML = `
-    <svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:350px;display:block">
+    <svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:370px;display:block">
       ${grid}
       <text x="15" y="${padT + plotH/2}" transform="rotate(-90 15,${padT + plotH/2})" text-anchor="middle" font-size="10.5" font-weight="800" fill="#5c6a82">INR Amount (Crores)</text>
       ${barsSvg}
@@ -1289,6 +1339,9 @@ function buildCaseStrategies(c, msIdx){
     // settlement as assumed by this workbook), not merely when shares are later sold.
     // Unexercised options carry a deferred, illustrative perquisite tax at the selected
     // milestone FMV; already-exercised shares instead carry capital-gains tax on sale.
+    const sendAbroadMap={o1c1:exerciseBuy,o1c2:0,o2c1:Math.max(0,c.costRemUSD*fx-c.buyNetINR),o2c2:pathBPrincipal,o3:c.costAllUSD*fx,o4:0};
+    const sendAbroad=sendAbroadMap[d.key]||0, fxCost=d.key==='o2c2'?fxWire:0;
+    const taxPocket=Math.max(0,d.funds-(tcsByCase[d.key]||0)-sendAbroad-fxCost);
     const horizon = milestones[Math.max(0, Math.min(msIdx ?? milestones.length-1, milestones.length-1))];
     const futureExerciseOptions = (d.key==='o1c1' || d.key==='o1c2') ? r : (d.key==='o4' ? n : 0);
     const futurePerqTax = delta(futureExerciseOptions * Math.max(0, horizon.price-k) * fx);
@@ -1296,10 +1349,54 @@ function buildCaseStrategies(c, msIdx){
     const cgRate = horizon.months > 24 ? v('ltcg') : v('stcg');
     const cgGain = sharesSubjectToCG * Math.max(0, horizon.price-f) * fx;
     const cgTaxAtExit = Math.max(0,cgGain) * cgRate/100 * (1+v('cgSurcharge')/100) * (1+v('cess')/100);
-    return {...d,remit:remittanceByCase[d.key]||0,tcsTax:tcsByCase[d.key]||0,
+    const recvMap={o1c1:buyGross,o1c2:c.buyNetINR,o2c1:0,o2c2:c.buyNetINR,o3:0,o4:0};
+    const strikeOblMap={o1c1:exerciseBuy,o1c2:0,o2c1:c.costRemUSD*fx,o2c2:c.costRemUSD*fx,o3:c.costAllUSD*fx,o4:0};
+    const recv=recvMap[d.key]||0;
+    const sold=['o1c1','o1c2','o2c1','o2c2'].includes(d.key);
+    const sellValue=sold?buyGross:0, exerciseSold=sold?exerciseBuy:0;
+    const taxKept=({o2c1:c.tRemINR,o2c2:c.tRemINR,o3:c.tAllINR})[d.key]||0;
+    const buyValue=({o2c1:c.costRemUSD*fx,o2c2:c.costRemUSD*fx,o3:c.costAllUSD*fx})[d.key]||0;
+    const totalObl=(strikeOblMap[d.key]||0)+(perqByCase[d.key]||0)+(tcsByCase[d.key]||0)+fxCost;
+    return {...d,sellValue,exerciseSold,taxKept,buyValue,recv,totalObl,sendAbroad,fxCost,taxPocket,remit:remittanceByCase[d.key]||0,tcsTax:tcsByCase[d.key]||0,
       cgTaxNow:0,cgTax:cgTaxAtExit,perqTaxNow:perqByCase[d.key]||0,perqTaxDeferred:futurePerqTax,
       taxHorizon:horizon.label,meta:CASE_META.find(m=>m.key===d.key),riskLabel:d.risk<38?'Lower':d.risk<65?'Moderate':'Higher'};
   });
+}
+
+function cashRows(x, kind){
+  const L=kind==='snap'?['snap-row','snap-lbl','snap-val']:['m-row','m-lbl','m-val'];
+  const row=(l,v,o={})=>`<div class="${L[0]} ${o.sub?'sub':''} ${o.hl?'hl':''} ${o.tot?'tot':''}"><span class="${L[1]}">${l}</span><span class="${L[2]}" ${o.color?`style="color:${o.color}"`:''}>${v}</span></div>`;
+  const head=t=>`<div class="sec-h">${t}</div>`;
+  const m=n=>'−'+inr(Math.abs(n)), sgn=n=>Math.abs(n)<1?'₹0':(n<0?'−':'+')+inr(Math.abs(n));
+  const taxSale=Math.max(0,x.perqTaxNow-x.taxKept);
+  const net=x.sellValue-x.exerciseSold, netAT=net-taxSale, left=netAT-x.buyValue;
+  const subTot=left-x.taxKept, cash=subTot-x.tcsTax-x.fxCost;
+  const col=n=>n<-1?'var(--red)':n>1?'var(--teal)':'';
+  let h=head('Sell off / exercise');
+  h+=row('Sell-off value (buyback)',inr(x.sellValue));
+  h+=row('− Exercise value (shares sold)',m(x.exerciseSold),{sub:1});
+  h+=row('Net',inr(net),{tot:1});
+  h+=row('− Perquisite tax on the sale',m(taxSale),{sub:1});
+  h+=row('Net after taxes',inr(netAT),{tot:1});
+  h+=row('− Buy value (cost of exercising shares you keep)',m(x.buyValue),{sub:1});
+  h+=row('Left over / (short)',sgn(left),{tot:1,color:col(left)});
+  h+=head('Taxes this year');
+  h+=row('Perquisite tax on exercising shares you keep',inr(x.taxKept));
+  h+=row('Capital gains tax',x.taxKept>0||x.buyValue>0?'₹0 · due only when you sell':'₹0');
+  h+=row('Sub total · tax payable this year',inr(x.taxKept),{tot:1});
+  h+=head('Cash today');
+  h+=row('Left over / (short) from above',sgn(left));
+  h+=row('− Tax payable this year',m(x.taxKept),{sub:1});
+  h+=row('Sub total',sgn(subTot),{tot:1,color:col(subTot)});
+  h+=row('− TCS advance (refundable later)',m(x.tcsTax),{sub:1});
+  if(x.fxCost>0) h+=row('− FX spread &amp; wire cost (lost)',m(x.fxCost),{sub:1});
+  h+=row(cash<-1?'Cash you pay in today':'Cash you receive today',inr(Math.abs(cash)),{hl:1,color:col(cash)});
+  if(x.tcsTax>0) h+=row('+ TCS refunded later',inr(x.tcsTax),{sub:1})+row('Real cost after TCS refund',sgn(cash+x.tcsTax),{tot:1,color:col(cash+x.tcsTax)});
+  if(x.key==='o2c2') h+=row('Peak outflow before repatriated proceeds arrive',inr(x.funds),{sub:1});
+  h+=head('Taxes later (at exit)');
+  h+=row(`Capital gains tax · at sale (${x.taxHorizon})`,inr(x.cgTax));
+  h+=row('Perquisite tax · when rest is exercised*',inr(x.perqTaxDeferred));
+  return h;
 }
 function renderCaseOverview(c, sel, msIdx){
   const cases=buildCaseStrategies(c, msIdx), active=cases.find(x=>x.key===selectedCaseKey)||cases[0];
@@ -1311,13 +1408,7 @@ function renderCaseOverview(c, sel, msIdx){
     return `<article class="card kpi ${['','k2','k3','k4'][Math.min(3,x.opt-1)]} ${isActive?'active-kpi':''}" data-case-pick="${x.key}" tabindex="0" role="button" aria-label="Select ${x.meta.label}">
       <div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow">${x.meta.label}</span><span class="pill ${x.risk<38?'green':x.risk<65?'amber':'red'}" style="font-size:10px">Risk ${x.risk}/100</span></div>
       <div class="snap-title">${x.meta.title}</div>
-      <div class="snap-row"><span class="snap-lbl">Net cash today</span><span class="snap-val">${inr(x.cash)}</span></div>
-      <div class="snap-row"><span class="snap-lbl">Funds required today</span><span class="snap-val">${inr(x.funds)}</span></div>
-      <div class="snap-row"><span class="snap-lbl">Funds to be remitted now</span><span class="snap-val">${inr(x.remit)}</span></div>
-      <div class="snap-row"><span class="snap-lbl">TCS</span><span class="snap-val">${inr(x.tcsTax)}</span></div>
-      <div class="snap-row"><span class="snap-lbl">Capital Gains Tax · at sale (${x.taxHorizon})</span><span class="snap-val">${inr(x.cgTax)}</span></div>
-      <div class="snap-row"><span class="snap-lbl">Perquisite Tax · payable now</span><span class="snap-val">${inr(x.perqTaxNow)}</span></div>
-      <div class="snap-row"><span class="snap-lbl">Perquisite Tax · deferred to future exercise*</span><span class="snap-val">${inr(x.perqTaxDeferred)}</span></div>
+      ${cashRows(x,'snap')}
       <div class="snap-row"><span class="snap-lbl">Options / shares retained</span><span class="snap-val">${Math.round(x.remaining||x.owned).toLocaleString('en-IN')} ${x.remaining?'options':'shares'}</span></div>
       <div class="snap-row"><span class="snap-lbl">Projected net wealth · ${lastM.label}</span><span class="snap-val" style="color:var(--blue)">${crore(end)}</span></div>
       <div class="snap-row"><span class="snap-lbl">Risk exposure</span><span class="snap-val">${x.riskLabel}</span></div>
@@ -1329,7 +1420,7 @@ function renderCaseOverview(c, sel, msIdx){
       <div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="eyebrow">${x.meta.label}</span><span class="case-pill">${x.meta.tag}</span></div>
       <h2 style="margin-top:8px">${x.meta.title}</h2>
       <p class="strat-desc">${({o1c1:'Exercise and fund the tendered tranche before sale. Proceeds are received after the initial cash and tax outflow.',o1c2:'Treat the buyback spread as net/cashless settlement proceeds. The balance remains as unexercised options.',o2c1:'Use eligible US buyback proceeds directly against the remaining exercise cost and tax; remit only the shortfall.',o2c2:'Route the buyback proceeds to India and then make a fresh outward remittance for the remaining exercise.',o3:'Exercise all vested options using funds remitted from India and retain the resulting shares.',o4:'Do not exercise or sell now; preserve all vested options subject to expiry and leaver provisions.'})[x.key]}</p>
-      <div class="metric-box"><div class="m-row"><span class="m-lbl">Net cash today</span><span class="m-val">${inr(x.cash)}</span></div><div class="m-row"><span class="m-lbl">Funds required today</span><span class="m-val">${inr(x.funds)}</span></div><div class="m-row"><span class="m-lbl">Funds to be remitted now</span><span class="m-val">${inr(x.remit)}</span></div><div class="m-row"><span class="m-lbl">TCS</span><span class="m-val">${inr(x.tcsTax)}</span></div><div class="m-row"><span class="m-lbl">Capital Gains Tax · at sale (${x.taxHorizon})</span><span class="m-val">${inr(x.cgTax)}</span></div><div class="m-row"><span class="m-lbl">Perquisite Tax · payable now</span><span class="m-val">${inr(x.perqTaxNow)}</span></div><div class="m-row"><span class="m-lbl">Perquisite Tax · deferred to future exercise*</span><span class="m-val">${inr(x.perqTaxDeferred)}</span></div><div class="m-row"><span class="m-lbl">Retained paper / equity value</span><span class="m-val">${inr(x.paper)}</span></div><div class="m-row"><span class="m-lbl">Wealth @ ${milestones[Math.min(2,last)].label}</span><span class="m-val">${crore(mid)}</span></div><div class="m-row"><span class="m-lbl">Wealth @ ${lastM.label}</span><span class="m-val">${crore(end)}</span></div><div class="m-row"><span class="m-lbl">Risk score</span><span class="m-val">${x.risk}/100 · ${x.riskLabel}</span></div></div></div>
+      <div class="metric-box">${cashRows(x,'card')}<div class="m-row"><span class="m-lbl">Retained paper / equity value</span><span class="m-val">${inr(x.paper)}</span></div><div class="m-row"><span class="m-lbl">Wealth @ ${milestones[Math.min(2,last)].label}</span><span class="m-val">${crore(mid)}</span></div><div class="m-row"><span class="m-lbl">Wealth @ ${lastM.label}</span><span class="m-val">${crore(end)}</span></div><div class="m-row"><span class="m-lbl">Risk score</span><span class="m-val">${x.risk}/100 · ${x.riskLabel}</span></div></div></div>
       <div class="card-select"><span class="small muted">${x.meta.label} · select to inspect all comparisons</span><span class="pill ${isActive?'green':'blue'}">${isActive?'Selected':'Inspect case'}</span></div>
     </article>`;
   }).join('');
@@ -1342,6 +1433,9 @@ function renderCaseOverview(c, sel, msIdx){
   const roi=cases.map(x=>x.funds>0?`${(((val(x,lastIdx)-x.cash-x.funds)/x.funds)*100).toFixed(0)}%<span class="tip">On fresh cash</span>`:'N/A · no fresh cash');
   let matrix=row('Net cash received today','Net proceeds available after current buyback and modelled tax',cases.map(x=>inr(x.cash)))+
     row('Funds required today','Fresh funding including modelled strike, tax, TCS and route friction',cases.map(x=>inr(x.funds)))+
+    row('↳ of which sent abroad','Exercise cost remitted outside India',cases.map(x=>inr(x.sendAbroad)))+
+    row('↳ of which Indian tax from your pocket','Perquisite tax you fund in cash this year',cases.map(x=>inr(x.taxPocket)))+
+    row('↳ of which TCS (refundable)','Advance tax you reclaim in your return',cases.map(x=>inr(x.tcsTax)))+
     row('Unexercised options remaining','Options still subject to expiry / leaver provisions',cases.map(x=>Math.round(x.remaining).toLocaleString('en-IN')))+
     row('Shares owned after transaction','Exercised shares retained after the buyback',cases.map(x=>Math.round(x.owned).toLocaleString('en-IN')))+
     row('Retained intrinsic / equity value','Indicative value at current FMV; not cash in hand',cases.map(x=>inr(x.paper)))+
@@ -1420,6 +1514,79 @@ function renderMarketCases(c, six){
   $('marketCaseRows').innerHTML=values.map(x=>`<tr><td><b>${x.label}</b></td><td>${usd(x.price)}</td><td>${inr(x.gross)}</td><td>${inr(x.tax1)}</td><td>${inr(x.tax2)}</td><td><b>${inr(x.net)}</b></td><td class="${x.net-buyNet>=0?'pos':'neg'}">${x.net-buyNet>=0?'+':''}${inr(x.net-buyNet)}</td><td>${inr(best-x.net)}</td></tr>`).join('');
 }
 
+
+const sg=n=>(n<0?'−':'')+inr(Math.abs(n));
+function renderRecommendation(c){
+  const hs=$('recHorizon'), prev=hs.value!==''?Number(hs.value):milestones.length-1;
+  hs.innerHTML=milestones.map((m,i)=>`<option value="${i}">${m.label} ($${m.price.toFixed(2)})</option>`).join('');
+  hs.value=String(Math.min(prev,milestones.length-1));
+  const mi=Number(hs.value), ms=milestones[mi], fx=c.fx;
+  const cases=buildCaseStrategies(c,mi), base=cases.find(x=>x.key==='o1c2');
+  const yrs=Math.max(ms.months,0)/12, commitCap=v('commit');
+  const rows=cases.map(d=>{
+    const wealth=d.wealth[mi], gain=wealth-base.wealth[mi];
+    const forgone=Math.max(0,base.cash-d.cash), committed=d.funds-(d.key==='o2c2'?d.recv:0)+forgone;
+    const roi=committed>0?gain/committed:null;
+    const ann=(roi!==null&&roi>-1&&yrs>0)?Math.pow(1+roi,1/yrs)-1:null;
+    const deferred=['o1c1','o1c2','o4'].includes(d.key);
+    const taxLater=deferred?d.perqTaxDeferred:d.cgTax;
+    const off=wealth-c.byOpt[d.opt-1].wealthSeries[mi];
+    const flat=c.wealthAt(d.opt,{price:c.f*0.5,months:ms.months})+off;
+    const fundable=d.funds<=commitCap;
+    const score=wealth*(1-d.risk/200);
+    return {d,wealth,gain,forgone,committed,roi,ann,taxNow:d.perqTaxNow,taxLater,flat,fundable,score,tcs:d.tcsTax};
+  });
+  const baseFlat=rows.find(r=>r.d.key==='o1c2').flat;
+  const pool=rows.filter(r=>r.fundable);
+  const best=(pool.length?pool:rows).reduce((a,b)=>b.score>a.score?b:a);
+  const maxW=rows.reduce((a,b)=>b.wealth>a.wealth?b:a);
+  const D=best.d, label=D.meta.label;
+  const marg=delta(1e6)/1e6*100;
+  document.querySelectorAll('.lbl-marg').forEach(e=>e.textContent=marg.toFixed(2));
+  document.querySelectorAll('.lbl-strike').forEach(e=>e.textContent='$'+c.k.toFixed(2));
+
+  const annTxt=best.ann===null?'n/a':(best.ann*100).toFixed(1)+'% a year';
+  const roiTxt=best.roi===null?'no fresh cash needed':(best.roi*100).toFixed(0)+'% on cash committed';
+  const why=best.d.key==='o1c2'
+    ? 'It needs no fresh cash and the lowest tax today, and the other routes do not add enough after-tax wealth, within your cash limit, to justify the risk.'
+    : `It adds ${sg(best.gain)} of after-tax wealth versus the baseline by ${ms.label}, using ${inr(best.committed)} of committed cash (${roiTxt}, ${annTxt}).`;
+  const capNote=pool.length===rows.length?'':` Cases needing more than your ${inr(commitCap)} cash limit were excluded${maxW.d.key!==D.key&&!maxW.fundable?` (highest raw wealth is ${maxW.d.meta.label}, but it needs ${inr(maxW.d.funds)} today)`:''}.`;
+  $('recVerdict').innerHTML=`<div class="rec-verdict"><div><div class="big">Recommended: ${label}</div><p>${why}${capNote} Outcome judged at ${ms.label} (share price $${ms.price.toFixed(2)}), after all modelled tax and strike costs.</p></div></div>`;
+
+  $('recKpis').innerHTML=[
+    ['Fresh cash to fund today', inr(D.funds), D.funds?`Send abroad ${inr(D.sendAbroad)} · Indian tax from your pocket ${inr(D.taxPocket)} · TCS ${inr(best.tcs)} (refundable)${D.fxCost>0?` · FX/wire ${inr(D.fxCost)}`:''}.`:'No money has to leave your bank account.'],
+    ['Perquisite tax due this year', inr(best.taxNow), `Paid in India on the spread at exercise. Tax on growth later: ${inr(best.taxLater)} ${['o1c1','o1c2','o4'].includes(D.key)?'(perquisite tax when you exercise the rest)':'(capital gains at sale)'}.`],
+    ['Projected wealth at '+ms.label, crore(best.wealth), `Versus ${crore(base.wealth[mi])} for the baseline. Gain: ${sg(best.gain)}.`],
+    ['ROI incl. all cash out', best.roi===null?'—':(best.roi*100).toFixed(0)+'%', `On ${inr(best.committed)} committed (fresh cash plus buyback cash given up). ${annTxt}. If the price halves to $${(c.f*0.5).toFixed(2)}, you end ${sg(best.flat-baseFlat)} versus the baseline.`]
+  ].map(k=>`<div class="rec-kpi"><div class="l">${k[0]}</div><div class="n">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('');
+
+  const others=rows.filter(r=>r.d.key!==D.key);
+  $('recPlain').innerHTML=others.map(r=>{
+    const diff=best.wealth-r.wealth;
+    return `<li><b>${r.d.meta.label}</b>: ${diff>=0?`choosing ${label} leaves you <b class="pos">${inr(diff)} better off</b>`:`this route would leave you <b class="neg">${inr(-diff)} richer</b> than ${label}`} at ${ms.label}${r.d.funds>best.d.funds?`, but needs ${inr(r.d.funds-best.d.funds)} more cash today`:''}${r.flat<best.flat?` while ${label} holds up better if the price halves (${sg(best.flat)} vs ${sg(r.flat)} for this route)`:''}.</li>`;
+  }).join('');
+
+  const grossUSD=c.b*Math.max(0,v('buyPrice')-c.k), balUSD=grossUSD-c.costRemUSD, balINR=balUSD*fx;
+  const perqAll=c.buyTaxINR+c.tRemINR, net=balINR-perqAll;
+  const tcs2=c.tcs2INR, w=(a,b,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${a}</td><td>${b}</td></tr>`;
+  $('recWaterfall').innerHTML=
+    w(`Buyback spread, ${Math.round(c.b).toLocaleString('en-IN')} shares × ($${v('buyPrice').toFixed(2)} − $${c.k.toFixed(2)}), before tax`,`${usd(grossUSD)} · ${inr(grossUSD*fx)}`)+
+    w(`Less strike for the remaining ${Math.round(c.r).toLocaleString('en-IN')} shares`,`− ${usd(c.costRemUSD)} · ${inr(c.costRemUSD*fx)}`)+
+    w('Balance left in the US account',`${usd(balUSD)} · ${inr(balINR)}`,'tot')+
+    w('Less perquisite tax on all vested shares (buyback + remaining)',`− ${inr(perqAll)}`)+
+    w('Net after tax: surplus / (you must fund)',`<span class="${net<0?'neg':'pos'}">${sg(net)}</span>`,'tot')+
+    w('TCS as modelled on that shortfall (reclaimable)',inr(tcs2))+
+    w('Fresh cash if the bank charges no TCS on it',inr(Math.max(0,-net)))+
+    w('Bank FX spread + wire if you bring a surplus home',`≈ ${inr(Math.max(0,balINR)*v('fxSpreadPct')/100+v('wireFeeUsd')*fx)}`);
+
+  const H=['Case','Fresh cash today','Buyback cash you receive','Perquisite tax now','Tax later (cap. gains or deferred)','Wealth at '+ms.label,'Gain vs baseline','Cash committed','ROI (annualised)','If price halves (stress test)','Gain/(loss) vs recommended','Risk'];
+  $('recTable').innerHTML='<thead><tr>'+H.map(h=>`<th>${h}</th>`).join('')+'</tr></thead><tbody>'+rows.map(r=>{
+    const isBest=r.d.key===D.key;
+    return `<tr class="${isBest?'pick':''}"><td><b>${r.d.meta.label}</b>${isBest?'<span class="pill">Recommended</span>':''}${r.fundable?'':'<span class="pill warn">Over cash limit</span>'}</td><td>${inr(r.d.funds)}</td><td>${inr(r.d.cash)}</td><td>${inr(r.taxNow)}</td><td>${inr(r.taxLater)}</td><td>${crore(r.wealth)}</td><td class="${r.gain<0?'neg':'pos'}">${sg(r.gain)}</td><td>${inr(r.committed)}</td><td>${r.roi===null?'—':(r.roi*100).toFixed(0)+'% ('+(r.ann===null?'n/a':(r.ann*100).toFixed(1)+'%/yr')+')'}</td><td class="${r.flat<0?'neg':''}">${sg(r.flat)}</td><td class="${r.wealth-best.wealth<0?'neg':'pos'}">${sg(r.wealth-best.wealth)}</td><td>${r.d.risk}/100</td></tr>`;
+  }).join('')+'</tbody>';
+  $('recMethod').innerHTML=`<b>How this is worked out.</b> Wealth is what you hold at ${ms.label} after strike, perquisite tax and capital-gains tax; TCS is excluded because you reclaim it. Cash committed = fresh cash today + buyback cash given up versus the baseline. The recommendation is the case with the highest risk-adjusted score (wealth × (1 − risk ÷ 200)) among cases that need no more than your cash limit. Perquisite tax is shown at your effective marginal rate of about ${marg.toFixed(1)}% on the extra income. Prices are your assumptions, not forecasts; the stress column shows how each route fares if the price halves, because perquisite tax paid on exercise cannot be recovered while tax on options you never exercise is never due. Confirm FEMA/LRS treatment and tax with your bank and a CA before acting.`;
+}
+
 function render(rebuildTimeline = false){
   if(rebuildTimeline) renderTimelineInputs();
   const c = calc();
@@ -1449,6 +1616,7 @@ function render(rebuildTimeline = false){
   const msIdx = Number(oppSel.value);
   const lastMsIdx = milestones.length - 1;
   renderCaseOverview(c, sel, msIdx);
+  renderRecommendation(c);
 
   // Strategy Guide cards and top snapshot are case-aware and rendered by renderCaseOverview().
 
@@ -1777,6 +1945,7 @@ $('chartOptSelect').addEventListener('change', e => {
   render(false);
 });
 $('oppMilestoneSelect').addEventListener('change', () => render(false));
+$('recHorizon').addEventListener('change', () => render(false));
 $('taxChartMilestone').addEventListener('change', () => render(false));
 $('toggleTcsBar').addEventListener('change', () => render(false));
 
@@ -1785,16 +1954,16 @@ $('reset').addEventListener('click', () => {
     shares:18321, strike:2.67625, fmv:10.2, buyPct:35, buyPrice:10.2, fx:92.4227, fxSpreadPct:1.0, wireFeeUsd:35,
     regime:'new', income:12000000, customRate:35.88, cess:4, ltcg:12.5, stcg:35.88,
     cgSurcharge:15, tcsRate:20, threshold:1000000, priorLrs:0, lrsLimit:250000,
-    window:3, days:90, formerCash:'unknown', buffer:1000000, layoff:15,
+    window:3, days:90, formerCash:'unknown', buffer:1000000, commit:5000000, layoff:15,
     formerBuy:'unknown', merchant:'no', cashless:'yes', startup:'no'
   };
   Object.entries(defaults).forEach(([k, val]) => $(k).value = val);
   milestones = [
     { label: 'Dec 2026', price: 10.20, months: 0 },
-    { label: 'Dec 2027', price: 14.50, months: 12 },
-    { label: 'Dec 2028', price: 20.00, months: 24 },
-    { label: 'Dec 2029', price: 25.00, months: 36 },
-    { label: 'Dec 2030', price: 30.00, months: 48 }
+    { label: 'Dec 2027', price: 20.00, months: 12 },
+    { label: 'Dec 2028', price: 40.00, months: 24 },
+    { label: 'Dec 2029', price: 70.00, months: 36 },
+    { label: 'Dec 2030', price: 100.00, months: 48 }
   ];
   document.querySelector('input[name=pick][value="1"]').checked = true;
   selectedCaseKey = 'o1c1';
