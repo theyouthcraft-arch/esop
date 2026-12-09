@@ -58,7 +58,20 @@ h3{font-size:14px;margin:12px 0 6px}
 .cols{grid-template-columns:1fr 1fr}
 .main-side{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}
-.kpi{padding:15px 17px}
+.kpi{padding:14px 16px;border-top:4px solid var(--blue);cursor:pointer;transition:box-shadow .15s,transform .15s}
+.kpi:hover{transform:translateY(-1px)}
+.kpi.k2{border-top-color:var(--teal)}
+.kpi.k3{border-top-color:var(--purple)}
+.kpi.k4{border-top-color:var(--amber)}
+.kpi.active-kpi{box-shadow:0 0 0 2px var(--blue),var(--shadow)}
+.kpi.k2.active-kpi{box-shadow:0 0 0 2px var(--teal),var(--shadow)}
+.kpi.k3.active-kpi{box-shadow:0 0 0 2px var(--purple),var(--shadow)}
+.kpi.k4.active-kpi{box-shadow:0 0 0 2px var(--amber),var(--shadow)}
+.snap-title{font-size:13.5px;font-weight:800;color:var(--ink);margin:3px 0 8px}
+.snap-row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;padding:3.5px 0;border-bottom:1px dashed #e3e9f3;gap:6px}
+.snap-row:last-child{border-bottom:0}
+.snap-lbl{color:var(--muted);font-weight:600}
+.snap-val{font-weight:800;color:var(--ink);text-align:right}
 .eyebrow{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
 .value{font-size:clamp(20px,2.2vw,27px);font-weight:850;letter-spacing:-.035em;margin:5px 0}
 .muted,.note{color:var(--muted)}
@@ -196,7 +209,8 @@ summary{font-weight:750;cursor:pointer}
     <a href="#analytics">03 · Investment vs. Returns & Risk Pane</a>
     <a href="#matrix">04 · Full Comparison & Opportunity Cost</a>
     <a href="#tax">05 · Tax & Life Events</a>
-    <a href="#sources">06 · Sources</a>
+    <a href="#opt2deep">06 · Option 2 FX & Repatriation</a>
+    <a href="#sources">07 · Sources</a>
   </nav>
 </header>
 
@@ -205,29 +219,8 @@ summary{font-weight:750;cursor:pointer}
     <b>Planning tool, not tax or legal advice:</b> All inputs and price trajectories are editable. Figures are educational estimates and do not verify your grant agreement, 409A/merchant banker valuation, cashless settlement mechanics, or FEMA/LRS eligibility.
   </div>
 
-  <!-- Top KPIs -->
-  <div class="grid kpis">
-    <div class="card kpi">
-      <div class="eyebrow">Option 1 · Net Cash Today</div>
-      <div class="value" id="kCash">—</div>
-      <div class="small muted" id="kCashSub">After perquisite tax on buyback</div>
-    </div>
-    <div class="card kpi">
-      <div class="eyebrow">Option 3 · Full Upfront Funding</div>
-      <div class="value" id="kFull">—</div>
-      <div class="small muted">Strike + perquisite tax + LRS TCS</div>
-    </div>
-    <div class="card kpi">
-      <div class="eyebrow">Unexercised Intrinsic Value (Opt 1)</div>
-      <div class="value" id="kIntrinsic">—</div>
-      <div class="small muted" id="kRemain">Paper spread at current FMV (not cash)</div>
-    </div>
-    <div class="card kpi">
-      <div class="eyebrow">Active Strategy Focus</div>
-      <div class="value" id="kSelected">Option 1</div>
-      <div class="small muted" id="kSelHint">Drives Risk Meter, Chart & Opportunity Cost</div>
-    </div>
-  </div>
+  <!-- Top Snapshot: Options 1, 2, 3, 4 Sequentially -->
+  <div class="grid kpis" id="topSnapshotGrid"></div>
 
   <!-- SECTION 01: FOUR STRATEGY EXPLANATORY CARDS -->
   <div class="section" id="strategies">
@@ -527,14 +520,103 @@ summary{font-weight:750;cursor:pointer}
   <!-- SECTION 05: TAX COMPUTATION & LIFE EVENTS -->
   <div class="section" id="tax">
     <div>
-      <h2>05 · Indian Tax Breakdown & Employment Life-Event Stress Test</h2>
-      <p>Detailed perquisite tax, capital gains, LRS TCS, and post-termination exercise funding gap.</p>
+      <h2>05 · Exercise Outflow Tax Components, Early-Exercise Advantage & Life-Event Stress Test</h2>
+      <p>Granular breakdown of Income Tax (perquisite) and LRS TCS at funds outflow, plus tax savings from exercising early at current FMV vs. deferring to a higher future exit price.</p>
+    </div>
+  </div>
+
+  <!-- NEW TABLE 1: Tax Components Applicable at Funds Outflow for Exercising Exercisable Options -->
+  <div class="card" style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+      <div>
+        <h2>Tax Components Applicable at Funds Outflow for Exercising Exercisable Options</h2>
+        <p class="small muted">Separates permanent Income Tax (salary perquisite tax under Sec 17(2)) from LRS TCS (20% advance tax credit above ₹10L threshold under Sec 394) when remitting exercise funds.</p>
+      </div>
+      <span class="pill">Outflow Tax Waterfall</span>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Outflow & Tax Component</th>
+            <th>Option 1 · Partial Cashless<span class="tip">35% buyback; 65% unexercised</span></th>
+            <th>Option 2 · Cashless Reinvest<span class="tip">35% buyback funds 65% exercise</span></th>
+            <th>Option 3 · Full Exercise<span class="tip">100% exercised via LRS</span></th>
+            <th>Option 4 · Do Nothing<span class="tip">0% exercised today</span></th>
+          </tr>
+        </thead>
+        <tbody id="outflowTaxRows"></tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:10px">
+      <b>Key Distinction:</b> <b>Income Tax (Perquisite Tax)</b> is a permanent tax liability on <i>(FMV on exercise date − Strike price) × Options exercised</i>, collected via employer TDS or advance tax. <b>LRS TCS</b> (20% on outward remittance exceeding ₹10 lakh/FY across all LRS transactions) is an upfront cash-flow outflow collected by your Authorised Dealer bank, which you claim back as a tax credit/refund in your ITR.
+    </p>
+  </div>
+
+  <!-- NEW TABLE 2: Advantage of Early Exercising (Current FMV vs. Future Exit Price) -->
+  <div class="card" style="margin-bottom:16px;border-left:4px solid var(--teal)">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+      <div>
+        <h2>Advantage of Early Exercising (Current FMV <span class="lbl-fmv">$10.20</span> vs. Future Exit Price <span class="lbl-future-exit">$30.00</span>)</h2>
+        <p class="small muted">Exercising early locks in salary perquisite tax at today's lower FMV, shifting subsequent share-price growth into lower-taxed Long-Term Capital Gains (&gt;24 months) instead of top-slab salary perquisite tax.</p>
+      </div>
+      <span class="pill green">Tax Arbitrage Analysis</span>
+    </div>
+
+    <div class="grid cols" style="margin-bottom:12px">
+      <div style="background:#f4fbf8;border:1px solid #cdece1;border-radius:11px;padding:12px 14px;font-size:12.5px">
+        <b style="color:var(--teal);display:block;margin-bottom:4px">1. Why Early Exercise Saves Tax (Options 2 & 3)</b>
+        <ul style="margin:0;padding-left:16px;color:#2b3a4a;line-height:1.45">
+          <li><b>Perquisite Tax Locked Low:</b> Taxed today at marginal slab (~35.88%) only on today's spread (<b><span class="lbl-fmv">$10.20</span> − <span class="lbl-strike">$2.55</span></b>).</li>
+          <li><b>Future Growth Taxed as LTCG:</b> Appreciation from <span class="lbl-fmv">$10.20</span> to <span class="lbl-future-exit">$30.00</span> is taxed at <b><span class="lbl-ltcg-eff">14.95%</span> LTCG</b> (12.5% + surcharge & cess) once held &gt;24 months—saving ~21 percentage points of tax on every dollar of upside.</li>
+          <li><b>Starts the 24-Month LTCG Clock Today:</b> Holding period begins on allotment date upon exercise, not grant or vesting date.</li>
+        </ul>
+      </div>
+      <div style="background:#fff9f0;border:1px solid #f2dec0;border-radius:11px;padding:12px 14px;font-size:12.5px">
+        <b style="color:var(--amber);display:block;margin-bottom:4px">2. The Trade-Off vs. Deferred Exercise (Options 1 & 4)</b>
+        <ul style="margin:0;padding-left:16px;color:#2b3a4a;line-height:1.45">
+          <li><b>Deferred Exercise Tax Penalty:</b> If you wait until exit at <span class="lbl-future-exit">$30.00</span> to exercise, the <i>entire</i> spread (<b><span class="lbl-future-exit">$30.00</span> − <span class="lbl-strike">$2.55</span></b>) is taxed as salary perquisite at ~35.88%+.</li>
+          <li><b>Downside / Illiquidity Risk of Early Exercise:</b> Paying perquisite tax upfront today is irreversible—if the share price later drops below <span class="lbl-fmv">$10.20</span> or stays private indefinitely, you cannot recover the upfront perquisite tax paid.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tax & Net-Proceeds Comparison (<span class="lbl-early-scope">100% Grant · 18,321 Shares</span>)</th>
+            <th>Early Exercise Today @ <span class="lbl-fmv">$10.20</span><span class="tip">Option 3 (100% shares held &gt;24m)</span></th>
+            <th>Deferred Exercise @ <span class="lbl-future-exit">$30.00</span><span class="tip">Option 4 (exercised at exit)</span></th>
+            <th>Early-Exercise Advantage<span class="tip">Tax saved & extra net wealth</span></th>
+          </tr>
+        </thead>
+        <tbody id="earlyExerciseRows"></tbody>
+      </table>
+    </div>
+    <div style="margin-top:12px">
+      <h3 style="margin:0 0 6px">Early-Exercise Tax Savings Across All Trajectory Milestones (100% Grant vs. 65% Remaining Grant)</h3>
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Exit Milestone & Price</th>
+              <th>Holding Period & CG Regime</th>
+              <th>Total Tax: Early Exercise (Opt 3)</th>
+              <th>Total Tax: Deferred Exercise (Opt 4)</th>
+              <th>Net Tax Saved by Early Exercise (100% Grant)</th>
+              <th>Net Tax Saved on 65% Portion (Opt 2 vs. Opt 1)</th>
+            </tr>
+          </thead>
+          <tbody id="earlyMilestoneRows"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
   <div class="grid cols">
     <section class="card">
-      <h2>Today's Tax & LRS Cash-Flow Breakdown</h2>
+      <h2>Summary Tax & LRS Cash-Flow Overview</h2>
       <div class="tablewrap">
         <table>
           <thead><tr><th>Tax / Cash Item</th><th>Option 1</th><th>Option 2</th><th>Option 3</th><th>Option 4</th></tr></thead>
@@ -569,10 +651,71 @@ summary{font-weight:750;cursor:pointer}
     </section>
   </div>
 
-  <!-- SECTION 06: SOURCES -->
+  <!-- SECTION 06: OPTION 2 SETTLEMENT & CROSS-BORDER CASH-FLOW DEEP DIVE -->
+  <div class="section" id="opt2deep">
+    <div>
+      <h2>06 · Option 2 Deep-Dive: Direct US Offset vs. India Round-Trip (FX & LRS Friction)</h2>
+      <p>Evaluates whether buyback proceeds applied to exercise the remaining 65% options can be netted directly in the US or must first be repatriated to India and re-remitted under LRS—and the resulting FX spread, wire fee, and TCS impact.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px;border-left:4px solid var(--teal)">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:12px">
+      <div>
+        <h2>Cross-Border Mechanics of Reinvesting Buyback Proceeds (Option 2)</h2>
+        <p class="small muted">Compare <b>Path A (Direct US Escrow/Broker Netting)</b> against <b>Path B (Repatriate to India → Re-remit via LRS)</b> with editable bank FX spreads and wire charges.</p>
+      </div>
+      <div class="chart-controls" style="background:#f6f9fe;padding:8px 12px;border-radius:10px;border:1px solid #dce5f4">
+        <label class="small" style="font-weight:700">Bank FX Spread / Leg (%):</label>
+        <input id="fxSpreadPct" type="number" step="0.1" value="1.0" style="width:68px;padding:5px 7px;border:1px solid #cfd8e6;border-radius:6px;font-weight:700">
+        <label class="small" style="font-weight:700;margin-left:6px">Wire Fee / Leg ($):</label>
+        <input id="wireFeeUsd" type="number" step="5" value="35" style="width:68px;padding:5px 7px;border:1px solid #cfd8e6;border-radius:6px;font-weight:700">
+      </div>
+    </div>
+
+    <div class="grid cols" style="margin-bottom:14px">
+      <div style="background:#f4fbf8;border:1px solid #cdece1;border-radius:11px;padding:12px 14px;font-size:12.5px">
+        <b style="color:var(--teal);display:block;margin-bottom:4px">Path A · Direct US Broker / Company Netting (Single Outward Leg)</b>
+        <ul style="margin:0;padding-left:16px;color:#2b3a4a;line-height:1.45">
+          <li><b>How it works:</b> The company/broker nets the buyback proceeds from the 35% tranche directly against the exercise strike price of the remaining 65% options inside the US equity portal.</li>
+          <li><b>Cash movement:</b> Buyback dollars never touch an Indian bank account; you only remit the <b>net shortfall</b> (remaining strike minus net buyback proceeds) from India via LRS, plus pay Indian perquisite tax locally.</li>
+          <li><b>Advantages:</b> Avoids double FX conversion (USD → INR → USD) on the reinvested proceeds, saves wire fees, uses less of your annual $250,000 LRS limit, and lowers LRS TCS outflow.</li>
+          <li><b>Caveat:</b> Requires explicit confirmation from both the US stock-plan administrator and your Indian Authorised Dealer (AD) bank under FEMA guidelines.</li>
+        </ul>
+      </div>
+
+      <div style="background:#fff9f0;border:1px solid #f2dec0;border-radius:11px;padding:12px 14px;font-size:12.5px">
+        <b style="color:var(--amber);display:block;margin-bottom:4px">Path B · Mandatory India Repatriation + LRS Re-Remittance (Round-Trip)</b>
+        <ul style="margin:0;padding-left:16px;color:#2b3a4a;line-height:1.45">
+          <li><b>Why it happens:</b> Under Indian FEMA rules, export/sale proceeds of foreign securities generally must be repatriated to an Indian bank account within the prescribed timeline rather than parked offshore for a separate share purchase unless permitted by the AD bank.</li>
+          <li><b>Two-way FX & fee drag:</b> Buyback USD is first converted to INR (incurring bank TT Buying spread + inward wire fee), and then converted back from INR to USD via LRS (incurring TT Selling spread + outward SWIFT fee + GST on FX conversion).</li>
+          <li><b>Higher LRS & TCS hit:</b> Because the <i>entire</i> 65% strike price must be remitted afresh from India under LRS, LRS TCS (20% above ₹10L) applies to the full strike remittance rather than just the net shortfall—locking up extra cash until your ITR refund/credit.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Option 2 Settlement & Friction Metric</th>
+            <th>Path A · Direct US Netting<span class="tip">Buyback proceeds offset strike in US</span></th>
+            <th>Path B · India Round-Trip<span class="tip">USD → INR (Repatriate) → USD (LRS)</span></th>
+            <th>Extra Cost / Friction of Round-Trip<span class="tip">Path B vs. Path A</span></th>
+          </tr>
+        </thead>
+        <tbody id="opt2RoundTripRows"></tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:10px">
+      <b>Practical Action Item for Option 2:</b> Before electing Option 2, ask your company's equity administrator whether the portal supports a <b>single-step net exercise/offset</b> of buyback proceeds into the 65% option exercise, and check with your Indian AD bank whether FEMA compliance requires inward repatriation followed by a fresh LRS Form A2 remittance. Even under Path B, permanent FX + wire leakage (~1.5%–2.5% on the reinvested tranche) is usually much smaller than the long-term LTCG tax arbitrage if the share price rises substantially.
+    </p>
+  </div>
+
+  <!-- SECTION 07: SOURCES -->
   <div class="section" id="sources">
     <div>
-      <h2>06 · Official References & Model Notes</h2>
+      <h2>07 · Official References & Model Notes</h2>
       <p>Primary regulatory references for Indian residents holding US equity.</p>
     </div>
   </div>
@@ -591,7 +734,7 @@ summary{font-weight:750;cursor:pointer}
 
 <script>
 const $=id=>document.getElementById(id);
-const baseIds=['shares','strike','fmv','buyPct','buyPrice','fx','regime','income','customRate','cess','ltcg','stcg','cgSurcharge','tcsRate','threshold','priorLrs','lrsLimit','window','days','formerCash','buffer','layoff','formerBuy','merchant','cashless','startup'];
+const baseIds=['shares','strike','fmv','buyPct','buyPrice','fx','fxSpreadPct','wireFeeUsd','regime','income','customRate','cess','ltcg','stcg','cgSurcharge','tcsRate','threshold','priorLrs','lrsLimit','window','days','formerCash','buffer','layoff','formerBuy','merchant','cashless','startup'];
 const v=id=>Math.max(0,Number($(id).value)||0), s=id=>$(id).value;
 const inr=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
 const usd=n=>'$'+Math.round(n||0).toLocaleString('en-US');
@@ -689,11 +832,6 @@ function tcs(remit){
 // Risk Engine for all 4 options
 function computeRisk(opt, c){
   let fx = c.fx;
-  // Base structural risk:
-  // Opt 1: 26 (retains 65% unexercised, gets 35% cash)
-  // Opt 2: 44 (commits buyback cash + shortfall into illiquid shares)
-  // Opt 3: 62 (maximum upfront LRS cash + tax + 100% illiquid shares)
-  // Opt 4: 48 (zero cash outlay, but 100% exposed to termination window & no guaranteed buyback)
   let score = opt === 1 ? 26 : opt === 2 ? 44 : opt === 3 ? 62 : 48;
   let why = [];
 
@@ -739,7 +877,6 @@ function computeRisk(opt, c){
       why.push(['Emergency exercise exceeds buffer', 'Rescue cost (' + inr(remCostINR + remTaxINR) + ') exceeds your liquid buffer.']);
     }
   } else {
-    // Options 2 and 3 hold exercised shares (no expiry clock, but illiquidity & capital at risk)
     why.push(['No option expiry clock', 'Options are already exercised into shares; immune to 90-day termination forfeiture.']);
     const upfrontINR = opt === 2 ? c.f2 * fx : c.f3 * fx;
     if(upfrontINR > v('buffer')){
@@ -778,40 +915,33 @@ function computeRisk(opt, c){
 
 function calc(){
   const n = v('shares'), k = v('strike'), f = v('fmv'), p = v('buyPct') / 100, price = v('buyPrice'), fx = v('fx');
-  const b = n * p; // shares tendered in buyback
-  const r = n - b; // remaining 65%
+  const b = n * p;
+  const r = n - b;
 
-  // Buyback cash & tax
   const buySpread = Math.max(0, price - k);
   const buyBenefitINR = b * buySpread * fx;
   const buyTaxINR = delta(buyBenefitINR);
   const buyNetUSD = Math.max(0, b * buySpread - buyTaxINR / fx);
   const buyNetINR = buyNetUSD * fx;
 
-  // Perquisite tax on exercising remaining 65% or all 100% at current FMV
   const perqRemINR = r * Math.max(0, f - k) * fx;
   const tRemINR = delta(perqRemINR);
   const perqAllINR = n * Math.max(0, f - k) * fx;
   const tAllINR = delta(perqAllINR);
 
-  // Exercise strike costs
   const costRemUSD = r * k;
   const costAllUSD = n * k;
 
-  // Option 2 funding: net buyback proceeds applied towards remaining strike + remaining perquisite tax
   const short2USD = Math.max(0, costRemUSD + tRemINR / fx - buyNetUSD);
   const tcs2INR = tcs(short2USD * fx);
   const fundsReq2INR = short2USD * fx + tcs2INR;
 
-  // Option 3 funding: 100% strike + 100% perquisite tax + TCS on strike remittance
   const tcs3INR = tcs(costAllUSD * fx);
   const fundsReq3INR = costAllUSD * fx + tAllINR + tcs3INR;
 
-  // Unexercised intrinsic value today (paper value, not cash)
   const intrinsic1INR = r * Math.max(0, f - k) * fx;
   const intrinsic4INR = n * Math.max(0, f - k) * fx;
 
-  // Wealth at a given milestone { price, months }
   function wealthAt(opt, ms){
     const exit = ms.price;
     const isLTCG = ms.months > 24;
@@ -819,7 +949,6 @@ function calc(){
     const cgMult = (1 + v('cgSurcharge') / 100) * (1 + v('cess') / 100);
 
     if(opt === 1){
-      // Already received buyNetINR; remaining r options exercised & sold at exit price (taxed as perquisite on exit spread)
       const futSpread = Math.max(0, exit - k);
       const futPerqINR = r * futSpread * fx;
       const futTaxINR = delta(futPerqINR);
@@ -827,23 +956,18 @@ function calc(){
       return buyNetINR + futNetINR;
     }
     if(opt === 2){
-      // Tendered b in buyback, exercised r today (cost base = current FMV f). At exit, sell r shares.
       const grossExitINR = r * exit * fx;
       const capGainINR = Math.max(0, r * (exit - f) * fx);
       const cgTaxINR = capGainINR * cgRate * cgMult;
-      // Net wealth = buyNetINR - (costRemUSD*fx + tRemINR) + grossExitINR - cgTaxINR
-      // Note: TCS is a tax credit (cash-flow neutral in final wealth)
       return buyNetINR - (costRemUSD * fx + tRemINR) + grossExitINR - cgTaxINR;
     }
     if(opt === 3){
-      // Exercised all n today (cost base = current FMV f). At exit, sell n shares.
       const grossExitINR = n * exit * fx;
       const capGainINR = Math.max(0, n * (exit - f) * fx);
       const cgTaxINR = capGainINR * cgRate * cgMult;
       return -(costAllUSD * fx + tAllINR) + grossExitINR - cgTaxINR;
     }
     if(opt === 4){
-      // Kept all n unexercised; exercised & sold at exit price (taxed as perquisite on exit spread)
       const futSpread = Math.max(0, exit - k);
       const futPerqINR = n * futSpread * fx;
       const futTaxINR = delta(futPerqINR);
@@ -853,7 +977,7 @@ function calc(){
   }
 
   const byOpt = [1, 2, 3, 4].map(opt => {
-    const cashToday = (opt === 1) ? buyNetINR : 0; // In Opt 2, buyback cash is reinvested
+    const cashToday = (opt === 1) ? buyNetINR : 0;
     const grossBuyback = (opt === 1 || opt === 2) ? buyNetINR : 0;
     const fundsReq = opt === 1 ? 0 : opt === 2 ? fundsReq2INR : opt === 3 ? fundsReq3INR : 0;
     const optsRemaining = opt === 1 ? r : opt === 4 ? n : 0;
@@ -873,17 +997,14 @@ function calc(){
   };
 }
 
-// SVG Dual-Axis Chart
 function renderDualChart(c, selOpt){
   const o = c.byOpt[selOpt - 1];
   const labels = ['Today', ...milestones.map(m => m.label)];
-  // Left axis bars (Today only: Funds Required vs Cash Received Today)
   const barReq = o.fundsReq;
   const barCash = o.cashToday;
   const maxLeft = Math.max(1e6, barReq, barCash) * 1.25;
 
-  // Right axis line (Wealth at Today + each milestone)
-  const todayNetWealth = o.cashToday - o.fundsReq; // immediate liquid position
+  const todayNetWealth = o.cashToday - o.fundsReq;
   const lineVals = [todayNetWealth, ...o.wealthSeries];
   const minRight = Math.min(0, ...lineVals);
   const maxRight = Math.max(1e6, ...lineVals) * 1.15;
@@ -906,7 +1027,6 @@ function renderDualChart(c, selOpt){
     gridLines += `<text x="${W - padR + 8}" y="${y + 4}" text-anchor="start" font-size="10.5" fill="#2c52d4" font-weight="600">${crore(rVal)}</text>`;
   }
 
-  // Bars at index 0 ("Today")
   const zeroY = yLeft(0);
   let bars = '';
   if(barReq > 0){
@@ -924,7 +1044,6 @@ function renderDualChart(c, selOpt){
     bars += `<text x="${padL}" y="${zeroY - 9}" text-anchor="middle" font-size="10" font-weight="700" fill="#64718a">₹0 Today</text>`;
   }
 
-  // Line & points across all milestones
   const pts = lineVals.map((val, i) => [padL + i * stepX, yRight(val)]);
   const poly = pts.map(p => p.join(',')).join(' ');
   const dots = pts.map((p, i) => {
@@ -964,19 +1083,49 @@ function render(rebuildTimeline = false){
   const fx = c.fx;
   const sel = Number(document.querySelector('input[name=pick]:checked')?.value || 1);
 
-  // Sync dynamic labels inside strategy cards
   document.querySelectorAll('.lbl-pct').forEach(el => el.textContent = v('buyPct') + '%');
   document.querySelectorAll('.lbl-rem-pct').forEach(el => el.textContent = Math.max(0, 100 - v('buyPct')) + '%');
   document.querySelectorAll('.lbl-buyprice').forEach(el => el.textContent = '$' + v('buyPrice').toFixed(2));
   document.querySelectorAll('.lbl-shares').forEach(el => el.textContent = Math.round(c.n).toLocaleString('en-IN'));
   document.querySelectorAll('.lbl-win').forEach(el => el.textContent = v('window'));
 
-  // Update KPIs
-  $('kCash').textContent = inr(c.buyNetINR);
-  $('kFull').textContent = inr(c.fundsReq3INR);
-  $('kIntrinsic').textContent = inr(c.intrinsic1INR);
-  $('kRemain').textContent = `${Math.round(c.r).toLocaleString('en-IN')} unexercised options (paper value)`;
-  $('kSelected').textContent = 'Option ' + sel;
+  // Update Top Snapshot (Option 1, 2, 3, 4 sequentially)
+  const lastMs = milestones[milestones.length - 1];
+  const optTitles = {
+    1: 'Partial Cashless & Hold',
+    2: 'Cashless & Reinvest',
+    3: 'Full Exercise & Hold',
+    4: 'Do Nothing & Preserve'
+  };
+  const kpiClasses = ['', 'k2', 'k3', 'k4'];
+  $('topSnapshotGrid').innerHTML = [1, 2, 3, 4].map(opt => {
+    const o = c.byOpt[opt - 1];
+    const valRemFMV = o.optsRemaining > 0
+      ? o.intrinsicVal
+      : o.sharesOwned * c.f * fx;
+    const remNote = o.optsRemaining > 0 ? ' (opts)' : ' (shares)';
+    const wFinal = o.wealthSeries[milestones.length - 1];
+    return `
+      <div class="card kpi ${kpiClasses[opt - 1]} ${opt === sel ? 'active-kpi' : ''}" data-snap-opt="${opt}">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="eyebrow">Option ${opt}</span>
+          <span class="pill ${o.risk.score < 38 ? 'green' : o.risk.score < 65 ? 'amber' : 'red'}" style="font-size:10px;padding:2px 7px">Risk ${o.risk.score}</span>
+        </div>
+        <div class="snap-title">${optTitles[opt]}</div>
+        <div class="snap-row"><span class="snap-lbl">Cash Received today</span><span class="snap-val">${inr(o.cashToday)}</span></div>
+        <div class="snap-row"><span class="snap-lbl">Funds Required Today</span><span class="snap-val">${inr(o.fundsReq)}</span></div>
+        <div class="snap-row"><span class="snap-lbl">Value remaining @US$${c.f.toFixed(1)}</span><span class="snap-val">${inr(valRemFMV)}<span style="font-size:10px;font-weight:500;color:var(--muted)">${remNote}</span></span></div>
+        <div class="snap-row"><span class="snap-lbl">Wealth @$${Math.round(lastMs.price)}</span><span class="snap-val" style="color:var(--blue)">${crore(wFinal)}</span></div>
+      </div>
+    `;
+  }).join('');
+  document.querySelectorAll('[data-snap-opt]').forEach(el => {
+    el.addEventListener('click', () => {
+      const opt = el.dataset.snapOpt;
+      document.querySelector(`input[name=pick][value="${opt}"]`).checked = true;
+      render(false);
+    });
+  });
 
   // Populate Milestone Dropdown for Opportunity Cost
   const oppSel = $('oppMilestoneSelect');
@@ -994,9 +1143,6 @@ function render(rebuildTimeline = false){
     const wMid = o.wealthSeries[Math.min(2, lastMsIdx)];
     const wEnd = o.wealthSeries[lastMsIdx];
 
-    // ROI calculations
-    const baseLiquid = c.buyNetINR; // Baseline liquidatable cash today if you take Option 1
-    const gainEnd = wEnd - baseLiquid;
     const roiCash = o.fundsReq > 0 ? ((wEnd - (o.cashToday + o.fundsReq)) / o.fundsReq * 100).toFixed(0) + '%' : '∞ (₹0 fresh cash)';
 
     $('mBox' + opt).innerHTML = `
@@ -1013,7 +1159,6 @@ function render(rebuildTimeline = false){
     rPill.className = 'pill ' + (o.risk.score < 38 ? 'green' : o.risk.score < 65 ? 'amber' : 'red');
   });
 
-  // Sync chart dropdown & render dual-axis chart
   $('chartOptSelect').value = String(sel);
   renderDualChart(c, sel);
 
@@ -1049,6 +1194,7 @@ function render(rebuildTimeline = false){
   $('oppCards').innerHTML = others.map(otherOpt => {
     const o2 = c.byOpt[otherOpt - 1];
     const dWealth = o2.wealthSeries[msIdx] - baseW;
+    const wealthLoss = Math.max(0, o2.wealthSeries[msIdx] - baseW);
     const dCashNow = o2.cashToday - activeObj.cashToday;
     const dFunds = o2.fundsReq - activeObj.fundsReq;
     const dRisk = o2.risk.score - activeObj.risk.score;
@@ -1057,6 +1203,7 @@ function render(rebuildTimeline = false){
       <div class="opp-card">
         <h4><span>${names[otherOpt]}</span></h4>
         <div class="opp-stat"><span>Wealth diff (${milestones[msIdx].label}):</span><span class="${dWealth>=0?'pos':'neg'}">${dWealth>=0?'+':''}${inr(dWealth)}</span></div>
+        <div class="opp-stat"><span>Loss of potential wealth vs. Opt ${otherOpt}:</span><span class="${wealthLoss>0?'neg':'pos'}">${wealthLoss>0 ? '−' + inr(wealthLoss) : '₹0 (No loss)'}</span></div>
         <div class="opp-stat"><span>Cash today diff:</span><span class="${dCashNow>=0?'pos':'neg'}">${dCashNow>=0?'+':''}${inr(dCashNow)}</span></div>
         <div class="opp-stat"><span>Extra cash required today:</span><span class="${dFunds<=0?'pos':'neg'}">${dFunds>=0?'+':''}${inr(dFunds)}</span></div>
         <div class="opp-stat"><span>Risk score shift:</span><span class="${dRisk<=0?'pos':'neg'}">${dRisk>=0?'+':''}${dRisk} pts (${o2.risk.score}/100)</span></div>
@@ -1075,7 +1222,6 @@ function render(rebuildTimeline = false){
     `Skip buyback; monitor ${v('window')}-yr expiry, layoff rules & future cashless windows`
   ];
 
-  // Pairwise "What you miss out on" summary row at chosen horizon
   const bestWealthAtHorizon = Math.max(...c.byOpt.map(o => o.wealthSeries[msIdx]));
   const missCells = c.byOpt.map(o => {
     const gapBest = bestWealthAtHorizon - o.wealthSeries[msIdx];
@@ -1115,7 +1261,246 @@ function render(rebuildTimeline = false){
     row(`Overall net wealth created (${milestones[lastMsIdx].label})`, 'Total post-tax exit wealth minus upfront cash outlay', wealthCreatedCells) +
     row('Risk score (0–100)', 'Combined liquidity, employment window & capital exposure', c.byOpt.map(o => `<b>${o.risk.score}/100</b> (${o.risk.label.split(' ')[0]})`));
 
-  // Section 05 Tax Breakdown Table
+  // Sync dynamic labels for Early Exercise section
+  const lastM = milestones[milestones.length - 1];
+  const effLtcgPct = (v('ltcg') * (1 + v('cgSurcharge')/100) * (1 + v('cess')/100)).toFixed(2) + '%';
+  document.querySelectorAll('.lbl-fmv').forEach(el => el.textContent = '$' + c.f.toFixed(2));
+  document.querySelectorAll('.lbl-strike').forEach(el => el.textContent = '$' + c.k.toFixed(2));
+  document.querySelectorAll('.lbl-future-exit').forEach(el => el.textContent = '$' + lastM.price.toFixed(2));
+  document.querySelectorAll('.lbl-ltcg-eff').forEach(el => el.textContent = effLtcgPct);
+  document.querySelectorAll('.lbl-early-scope').forEach(el => el.textContent = `100% Grant · ${Math.round(c.n).toLocaleString('en-IN')} Shares`);
+
+  // NEW TABLE 1: Tax Components Applicable at Funds Outflow for Exercising Exercisable Options
+  const orow = (label, tip, vals, bold = false) =>
+    `<tr style="${bold ? 'background:#f4f7fd;font-weight:800' : ''}"><td>${bold ? '<b>'+label+'</b>' : label}${tip ? '<span class="tip">'+tip+'</span>' : ''}</td>${vals.map(x => `<td>${x}</td>`).join('')}</tr>`;
+
+  // Per-option outflow components:
+  // Opt 1: 35% settled cashless (no outward remittance; perquisite tax settled/withheld from buyback proceeds), 0% exercised to hold
+  // Opt 2: 35% buyback + 65% exercised to hold. Gross exercise cost for 65% = costRemUSD*fx; Perquisite tax on 65% = tRemINR (plus buyTaxINR on 35% buyback); Net LRS remittance = short2USD*fx; TCS = tcs2INR
+  // Opt 3: 100% exercised to hold. Strike cost = costAllUSD*fx; Perquisite tax = tAllINR; LRS remittance = costAllUSD*fx; TCS = tcs3INR
+  // Opt 4: 0% exercised today
+  const grossOutflow2 = c.costRemUSD * fx + c.tRemINR + c.tcs2INR;
+  const grossOutflow3 = c.costAllUSD * fx + c.tAllINR + c.tcs3INR;
+  const totalTaxTcs2 = c.tRemINR + c.tcs2INR;
+  const totalTaxTcs3 = c.tAllINR + c.tcs3INR;
+
+  $('outflowTaxRows').innerHTML =
+    orow('Options exercised to hold as shares today', 'Out-of-pocket / reinvested exercise', [
+      '0',
+      Math.round(c.r).toLocaleString('en-IN') + ` (${100 - v('buyPct')}%)`,
+      Math.round(c.n).toLocaleString('en-IN') + ' (100%)',
+      '0'
+    ]) +
+    orow('1. Exercise Strike Cost (USD / INR)', 'Paid to US company for shares exercised today', [
+      '$0 (cashless net)',
+      `${usd(c.costRemUSD)} (${inr(c.costRemUSD * fx)})`,
+      `${usd(c.costAllUSD)} (${inr(c.costAllUSD * fx)})`,
+      '$0'
+    ]) +
+    orow('2. Income Tax · Perquisite Tax on Exercise (INR)', 'Permanent salary tax u/s 17(2) on (FMV − Strike) × Shares', [
+      `${inr(c.buyTaxINR)}<span class="tip">Deducted from buyback</span>`,
+      `${inr(c.tRemINR)}<span class="tip">On 65% + ${inr(c.buyTaxINR)} on 35%</span>`,
+      `${inr(c.tAllINR)}<span class="tip">On 100% grant</span>`,
+      '₹0'
+    ]) +
+    orow('3. Outward LRS Remittance Amount (INR)', 'Foreign currency remitted from India after applying net buyback cash', [
+      '₹0',
+      inr(c.short2USD * fx),
+      inr(c.costAllUSD * fx),
+      '₹0'
+    ]) +
+    orow('4. LRS TCS @ ' + v('tcsRate') + '% above ' + inr(v('threshold')) + ' (INR)', 'Upfront cash outflow u/s 394; 100% claimable as ITR tax credit', [
+      '₹0',
+      inr(c.tcs2INR),
+      inr(c.tcs3INR),
+      '₹0'
+    ]) +
+    orow('Total Tax + TCS Cash Outflow on Exercise (2 + 4)', 'Combined Income Tax & TCS cash required for exercise', [
+      inr(c.buyTaxINR) + ' (via buyback)',
+      inr(totalTaxTcs2),
+      inr(totalTaxTcs3),
+      '₹0'
+    ], true) +
+    orow('Gross Exercise Outflow (Strike + Income Tax + TCS)', 'Total INR outflow before buyback cash offset', [
+      '₹0',
+      inr(grossOutflow2),
+      inr(grossOutflow3),
+      '₹0'
+    ]) +
+    orow('Less: Net Buyback Proceeds Applied Today', 'Post-tax proceeds from ' + v('buyPct') + '% buyback used to fund exercise', [
+      '— (Paid out to you)',
+      '−' + inr(c.buyNetINR),
+      '₹0',
+      '₹0'
+    ]) +
+    orow('Net Fresh Out-of-Pocket Cash Outflow Today', 'Actual liquid cash you must arrange from bank today', [
+      '₹0',
+      inr(c.fundsReq2INR),
+      inr(c.fundsReq3INR),
+      '₹0'
+    ], true);
+
+  // NEW TABLE 2A: Early Exercise Advantage (100% Grant: Option 3 Early vs Option 4 Deferred at final milestone)
+  const exitPrice = lastM.price;
+  const isFinalLTCG = lastM.months > 24;
+  const cgRateFinal = (isFinalLTCG ? v('ltcg') : v('stcg')) / 100;
+  const cgMultFinal = (1 + v('cgSurcharge') / 100) * (1 + v('cess') / 100);
+
+  const earlyPerqBaseINR = c.n * Math.max(0, c.f - c.k) * fx;
+  const earlyPerqTaxINR = c.tAllINR;
+  const earlyCgBaseINR = c.n * Math.max(0, exitPrice - c.f) * fx;
+  const earlyCgTaxINR = earlyCgBaseINR * cgRateFinal * cgMultFinal;
+  const earlyTotalTaxINR = earlyPerqTaxINR + earlyCgTaxINR;
+
+  const defPerqBaseINR = c.n * Math.max(0, exitPrice - c.k) * fx;
+  const defPerqTaxINR = delta(defPerqBaseINR);
+  const defTotalTaxINR = defPerqTaxINR; // exercised & sold simultaneously at exit -> ₹0 CG
+
+  const taxSavedFullINR = defTotalTaxINR - earlyTotalTaxINR;
+  const wealthOpt3 = c.byOpt[2].wealthSeries[milestones.length - 1];
+  const wealthOpt4 = c.byOpt[3].wealthSeries[milestones.length - 1];
+  const extraWealthINR = wealthOpt3 - wealthOpt4;
+
+  $('earlyExerciseRows').innerHTML =
+    orow('Perquisite Taxable Income (Salary Slab)', 'Spread taxed at marginal slab rate (~' + (earlyPerqTaxINR/Math.max(1,earlyPerqBaseINR)*100).toFixed(1) + '%)', [
+      inr(earlyPerqBaseINR) + `<span class="tip">($${c.f.toFixed(2)} − $${c.k.toFixed(2)}) × ${Math.round(c.n).toLocaleString('en-IN')}</span>`,
+      inr(defPerqBaseINR) + `<span class="tip">($${exitPrice.toFixed(2)} − $${c.k.toFixed(2)}) × ${Math.round(c.n).toLocaleString('en-IN')}</span>`,
+      `<span class="pos">−${inr(defPerqBaseINR - earlyPerqBaseINR)} shifted out of salary slab</span>`
+    ]) +
+    orow('1. Salary Perquisite Tax Payable', 'Higher when deferred due to bigger spread & top surcharge tier', [
+      inr(earlyPerqTaxINR) + ' (Paid today)',
+      inr(defPerqTaxINR) + ` (Paid @ $${exitPrice.toFixed(2)})`,
+      `<span class="pos">−${inr(defPerqTaxINR - earlyPerqTaxINR)}</span>`
+    ]) +
+    orow('2. Capital Gains Tax at Exit (' + (isFinalLTCG ? 'LTCG' : 'STCG') + ')', 'Tax on post-exercise appreciation ($' + c.f.toFixed(2) + ' → $' + exitPrice.toFixed(2) + ')', [
+      inr(earlyCgTaxINR) + ` (${effLtcgPct} eff.)`,
+      '₹0 (Taxed as salary)',
+      `<span class="neg">+${inr(earlyCgTaxINR)}</span>`
+    ]) +
+    orow('Total Permanent Income Tax Paid (1 + 2)', 'Combined Perquisite + Capital Gains tax across lifecycle', [
+      inr(earlyTotalTaxINR),
+      inr(defTotalTaxINR),
+      `<span class="${taxSavedFullINR>=0?'pos':'neg'}">${taxSavedFullINR>=0 ? 'Saves ' + inr(taxSavedFullINR) : 'Extra ' + inr(-taxSavedFullINR)}</span>`
+    ], true) +
+    orow('Effective Total Tax Rate on Total Gain', 'Total tax ÷ Total share gain ($' + c.k.toFixed(2) + ' → $' + exitPrice.toFixed(2) + ')', [
+      (earlyTotalTaxINR / Math.max(1, defPerqBaseINR) * 100).toFixed(1) + '%',
+      (defTotalTaxINR / Math.max(1, defPerqBaseINR) * 100).toFixed(1) + '%',
+      `<span class="pos">${((defTotalTaxINR - earlyTotalTaxINR) / Math.max(1, defPerqBaseINR) * 100).toFixed(1)}% rate reduction</span>`
+    ]) +
+    orow(`Net Post-Tax Wealth at $${exitPrice.toFixed(2)} (${lastM.label})`, 'Final cash after strike cost and all taxes', [
+      inr(wealthOpt3),
+      inr(wealthOpt4),
+      `<span class="${extraWealthINR>=0?'pos':'neg'}">${extraWealthINR>=0 ? '+' + inr(extraWealthINR) : inr(extraWealthINR)}</span>`
+    ], true);
+
+  // NEW TABLE 2B: Milestone-by-milestone Early Exercise Tax Savings
+  $('earlyMilestoneRows').innerHTML = milestones.map(m => {
+    const isLtc = m.months > 24;
+    const rCg = (isLtc ? v('ltcg') : v('stcg')) / 100;
+    const mCg = (1 + v('cgSurcharge') / 100) * (1 + v('cess') / 100);
+
+    // 100% grant: Opt 3 vs Opt 4
+    const taxEarly100 = c.tAllINR + (c.n * Math.max(0, m.price - c.f) * fx * rCg * mCg);
+    const taxDef100 = delta(c.n * Math.max(0, m.price - c.k) * fx);
+    const saved100 = taxDef100 - taxEarly100;
+
+    // 65% remaining portion: Opt 2 vs Opt 1 (excluding the common 35% buyback tax)
+    const taxEarly65 = c.tRemINR + (c.r * Math.max(0, m.price - c.f) * fx * rCg * mCg);
+    const taxDef65 = delta(c.r * Math.max(0, m.price - c.k) * fx);
+    const saved65 = taxDef65 - taxEarly65;
+
+    return `
+      <tr>
+        <td><b>${m.label}</b> · $${m.price.toFixed(2)}</td>
+        <td>${m.months} mos · <span class="pill ${isLtc ? 'green' : 'amber'}" style="font-size:10px;padding:2px 7px">${isLtc ? 'LTCG (' + effLtcgPct + ')' : 'STCG (Slab)'}</span></td>
+        <td>${inr(taxEarly100)}</td>
+        <td>${inr(taxDef100)}</td>
+        <td class="${saved100 >= 0 ? 'pos' : 'neg'}">${saved100 >= 0 ? '+' + inr(saved100) : inr(saved100)}</td>
+        <td class="${saved65 >= 0 ? 'pos' : 'neg'}">${saved65 >= 0 ? '+' + inr(saved65) : inr(saved65)}</td>
+      </tr>
+    `;
+  }).join('');
+
+  // SECTION 06: Option 2 Cross-Border Settlement & FX Round-Trip Analysis
+  const spreadRate = v('fxSpreadPct') / 100;
+  const wireUSD = v('wireFeeUsd');
+
+  // Buyback proceeds available for reinvestment:
+  // Gross buyback spread = b * (buyPrice - k) USD
+  // Note: If company withholds Indian perquisite tax (buyTaxINR) before remitting or employee pays perquisite tax in India:
+  // Under Path A (Direct US Netting):
+  //   Gross buyback spread USD = b * max(0, buyPrice - k)
+  //   If buyback tax is paid in India, full gross buyback spread USD offsets costRemUSD in US, OR net buyNetUSD offsets costRemUSD.
+  //   Consistent with our model's buyNetUSD (after buyTaxINR), shortfall remitted from India = short2USD.
+  //   Path A incurs 1 outward FX spread on short2USD + 1 wire fee (wireUSD).
+  const pathA_repatriatedUSD = 0;
+  const pathA_lrsRemitUSD = c.short2USD;
+  const pathA_lrsRemitINR = pathA_lrsRemitUSD * fx;
+  const pathA_tcsINR = c.tcs2INR;
+  const pathA_fxLossINR = pathA_lrsRemitINR * spreadRate;
+  const pathA_wireINR = (pathA_lrsRemitUSD > 0 ? wireUSD : 0) * fx;
+  const pathA_totalFrictionINR = pathA_fxLossINR + pathA_wireINR;
+  const pathA_cashOutflowTodayINR = c.fundsReq2INR + pathA_totalFrictionINR;
+
+  // Under Path B (Mandatory India Repatriation + LRS Re-Remittance):
+  //   1. Buyback net proceeds (buyNetUSD) are wired to India: incurs inward wire fee (wireUSD) + TT Buying FX spread (spreadRate) on buyNetUSD.
+  //   2. Full strike cost for remaining 65% options (costRemUSD) must be remitted from India via LRS:
+  //      incurs outward wire fee (wireUSD) + TT Selling FX spread (spreadRate) on costRemUSD + LRS TCS on full costRemUSD * fx!
+  const pathB_repatriatedUSD = c.buyNetUSD;
+  const pathB_inwardFxLossINR = pathB_repatriatedUSD * fx * spreadRate;
+  const pathB_lrsRemitUSD = c.costRemUSD;
+  const pathB_lrsRemitINR = pathB_lrsRemitUSD * fx;
+  const pathB_tcsINR = tcs(pathB_lrsRemitINR);
+  const pathB_outwardFxLossINR = pathB_lrsRemitINR * spreadRate;
+  const pathB_fxLossINR = pathB_inwardFxLossINR + pathB_outwardFxLossINR;
+  const pathB_wireINR = (wireUSD * 2) * fx;
+  const pathB_totalFrictionINR = pathB_fxLossINR + pathB_wireINR;
+  // Net out-of-pocket cash needed today under Path B = (Full strike + Full perquisite tax + Full TCS + FX & Wire friction) - Net buyback INR received
+  const pathB_cashOutflowTodayINR = Math.max(0, (c.costRemUSD * fx + c.tRemINR + pathB_tcsINR + pathB_totalFrictionINR) - c.buyNetINR);
+
+  const extraFrictionINR = pathB_totalFrictionINR - pathA_totalFrictionINR;
+  const extraTcsLockupINR = pathB_tcsINR - pathA_tcsINR;
+  const extraLrsCapUsedUSD = pathB_lrsRemitUSD - pathA_lrsRemitUSD;
+  const extraCashTodayINR = pathB_cashOutflowTodayINR - pathA_cashOutflowTodayINR;
+
+  $('opt2RoundTripRows').innerHTML =
+    orow('1. Buyback Proceeds Repatriated to India (USD → INR)', 'Net post-tax buyback USD wired back to Indian bank account', [
+      '$0 (Netted in US)',
+      `${usd(pathB_repatriatedUSD)} (${inr(pathB_repatriatedUSD * fx)})`,
+      `+${usd(pathB_repatriatedUSD)} inward flow`
+    ]) +
+    orow('2. Outward LRS Remittance for 65% Strike (INR → USD)', 'Fresh foreign exchange sent from India to exercise remaining options', [
+      `${usd(pathA_lrsRemitUSD)} (${inr(pathA_lrsRemitINR)})<span class="tip">Net shortfall only</span>`,
+      `${usd(pathB_lrsRemitUSD)} (${inr(pathB_lrsRemitINR)})<span class="tip">Full 65% strike price</span>`,
+      `<span class="neg">+${usd(extraLrsCapUsedUSD)} LRS quota used</span>`
+    ]) +
+    orow(`3. FX Conversion Spread Loss (@ ${v('fxSpreadPct').toFixed(1)}% per leg)`, 'Bank TT Buy/Sell spread lost on currency conversion(s)', [
+      inr(pathA_fxLossINR) + '<span class="tip">1 leg (on shortfall)</span>',
+      inr(pathB_fxLossINR) + `<span class="tip">2 legs (${inr(pathB_inwardFxLossINR)} in + ${inr(pathB_outwardFxLossINR)} out)</span>`,
+      `<span class="neg">+${inr(pathB_fxLossINR - pathA_fxLossINR)} permanent FX drag</span>`
+    ]) +
+    orow(`4. SWIFT / Wire Transfer Charges (@ $${wireUSD}/leg)`, 'International wire & intermediary bank fees', [
+      inr(pathA_wireINR) + (pathA_lrsRemitUSD > 0 ? ' (1 wire)' : ' (0 wires)'),
+      inr(pathB_wireINR) + ' (2 wires)',
+      `<span class="neg">+${inr(pathB_wireINR - pathA_wireINR)}</span>`
+    ]) +
+    orow('Total Permanent FX + Wire Leakage (3 + 4)', 'Non-recoverable transaction cost due to cross-border movement', [
+      inr(pathA_totalFrictionINR),
+      inr(pathB_totalFrictionINR),
+      `<span class="neg">+${inr(extraFrictionINR)} extra loss</span>`
+    ], true) +
+    orow('5. LRS TCS Cash Outflow (20% above ₹10L threshold)', 'Temporary cash lockup u/s 394 (recoverable via ITR credit/refund)', [
+      inr(pathA_tcsINR),
+      inr(pathB_tcsINR),
+      `<span class="${extraTcsLockupINR > 0 ? 'neg' : 'pos'}">+${inr(extraTcsLockupINR)} extra TCS lockup</span>`
+    ]) +
+    orow('Net Fresh Cash Outflow Required Today (incl. FX, Wire & TCS)', 'Total liquid INR needed from your bank today to complete Option 2', [
+      inr(pathA_cashOutflowTodayINR),
+      inr(pathB_cashOutflowTodayINR),
+      `<span class="neg">+${inr(extraCashTodayINR)} higher upfront cash</span>`
+    ], true);
+
+  // Section 05 Summary Tax Breakdown Table
   const trow = (label, vals) => `<tr><td>${label}</td>${vals.map(x => `<td>${x}</td>`).join('')}</tr>`;
   $('taxRows').innerHTML =
     trow('Shares tendered in buyback', [Math.round(c.b).toLocaleString('en-IN'), Math.round(c.b).toLocaleString('en-IN'), '0', '0']) +
@@ -1171,7 +1556,7 @@ $('oppMilestoneSelect').addEventListener('change', () => render(false));
 
 $('reset').addEventListener('click', () => {
   const defaults = {
-    shares:18321, strike:2.5473, fmv:10.2, buyPct:35, buyPrice:10.2, fx:90,
+    shares:18321, strike:2.5473, fmv:10.2, buyPct:35, buyPrice:10.2, fx:90, fxSpreadPct:1.0, wireFeeUsd:35,
     regime:'new', income:12000000, customRate:35.88, cess:4, ltcg:12.5, stcg:35.88,
     cgSurcharge:15, tcsRate:20, threshold:1000000, priorLrs:0, lrsLimit:250000,
     window:3, days:90, formerCash:'unknown', buffer:1000000, layoff:15,
