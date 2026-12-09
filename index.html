@@ -127,6 +127,14 @@ h3{font-size:14px;margin:12px 0 6px}
 
 /* Tables */
 .tablewrap{overflow:auto}
+/* Tax summary table: align both columns left and allow explanatory text to wrap */
+#net-wealth-tax-summary .net-wealth-tax-table{width:100%;min-width:0;table-layout:fixed}
+#net-wealth-tax-summary .net-wealth-tax-table th,
+#net-wealth-tax-summary .net-wealth-tax-table td{ text-align:left; white-space:normal; vertical-align:top; overflow-wrap:anywhere; }
+#net-wealth-tax-summary .net-wealth-tax-table th:first-child,
+#net-wealth-tax-summary .net-wealth-tax-table td:first-child{width:31%;min-width:0}
+#net-wealth-tax-summary .net-wealth-tax-table th:nth-child(2),
+#net-wealth-tax-summary .net-wealth-tax-table td:nth-child(2){width:69%;min-width:0;line-height:1.55}
 table{width:100%;border-collapse:collapse;min-width:720px;font-size:12.5px}
 td,th{padding:10px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 td:first-child,th:first-child{text-align:left;white-space:normal;min-width:190px}
@@ -255,11 +263,31 @@ summary{font-weight:750;cursor:pointer}
   <div class="section" id="strategies">
     <div>
       <h2>01 · Strategy Guide & Live Snapshot — All Six Cases</h2>
-      <p>Review all six transaction cases separately. Select any case to compare its cash flow, projected wealth, opportunity loss and risk against the other five cases.</p>
+      <p class="small muted" style="margin-top:-4px">Tax timing is separated: perquisite tax is generally triggered when options are exercised and shares are allotted (or on a taxable cashless settlement, as modelled); capital-gains tax arises when shares are sold. “Payable now” is the modelled current exercise/settlement tax. “Deferred to future exercise” is an estimate if retained options are exercised at the selected milestone FMV—not a tax automatically due merely because an IPO or exit occurs. Capital-gains tax is estimated at sale for shares already exercised.</p>
+      <p>Review all six transaction cases separately. Select any case to compare its cash flow, projected wealth, opportunity loss and risk against the other five cases. *Deferred perquisite tax is illustrative and assumes exercise at the selected horizon price; if no future exercise occurs, it is not payable.</p>
     </div>
   </div>
 
   <div class="grid four" id="strategyCards"></div>
+
+  <section class="card" id="net-wealth-tax-summary" style="margin-top:16px">
+    <h2>How Taxes Are Reflected in Projected Net Wealth</h2>
+    <p class="small muted" style="margin-top:-3px">The projected net wealth figures deduct the modelled permanent tax liabilities applicable to each route. The timing differs by strategy.</p>
+    <div class="tablewrap">
+      <table class="net-wealth-tax-table">
+        <thead><tr><th>Strategy</th><th>Taxes deducted in projected wealth</th></tr></thead>
+        <tbody>
+          <tr><td><b>Option 1 · Case 1</b><br><span class="small muted">Exercise then sell the buyback tranche</span></td><td>Perquisite tax on the buyback tranche, included in today's net proceeds; plus estimated perquisite tax when the retained options are exercised at the future milestone. No separate capital-gains tax is assumed on the retained options under the model's exercise-and-immediate-sale-at-the-same-FMV assumption.</td></tr>
+          <tr><td><b>Option 1 · Case 2</b><br><span class="small muted">Net / cashless buyback settlement</span></td><td>Perquisite tax on the buyback settlement, included in today's net proceeds; plus estimated perquisite tax when the retained options are exercised at the future milestone. No separate capital-gains tax is assumed on the retained options under the model's exercise-and-immediate-sale-at-the-same-FMV assumption.</td></tr>
+          <tr><td><b>Option 2 · Case 1</b><br><span class="small muted">Direct US cashless offset</span></td><td>Perquisite tax on the buyback settlement and exercise of the remaining options; plus estimated capital-gains tax when the resulting shares are sold.</td></tr>
+          <tr><td><b>Option 2 · Case 2</b><br><span class="small muted">Repatriate, then re-remit</span></td><td>Perquisite tax on the buyback settlement and exercise of the remaining options; plus estimated capital-gains tax when the resulting shares are sold. Modelled FX / wire friction is also deducted.</td></tr>
+          <tr><td><b>Option 3</b><br><span class="small muted">Exercise all vested options</span></td><td>Perquisite tax on exercise of all vested options; plus estimated capital-gains tax when the resulting shares are sold.</td></tr>
+          <tr><td><b>Option 4</b><br><span class="small muted">Do nothing now</span></td><td>Estimated perquisite tax when the options are exercised at the future milestone. No separate capital-gains tax is assumed under the model's exercise-and-immediate-sale-at-the-same-FMV assumption.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note" style="margin:12px 0 0"><b>Important:</b> TCS is included in the upfront remittance / cash requirement where applicable, but is <b>not deducted as a permanent tax cost</b> from projected net wealth because it is generally claimable as a tax credit or refund through the Indian income-tax return, subject to eligibility and reconciliation. The model's “net wealth” also reflects the relevant strike / exercise cash outflows and, for Option 2 · Case 2, estimated FX / wire friction. For Options 1 and 4, the model assumes exercise and sale at the same milestone FMV; if actual sale occurs later at a different price, capital-gains tax may also arise. All tax calculations are estimates and require review against the actual plan, valuation, dates and applicable law by an Indian tax adviser.</p>
+  </section>
 
   <!-- SECTION 02: EDITABLE ASSUMPTIONS & PRICE TRAJECTORY -->
   <div class="section" id="inputs">
@@ -339,7 +367,7 @@ summary{font-weight:750;cursor:pointer}
   <div class="section" id="analytics">
     <div>
       <h2>03 · Investment Required vs. Projected Returns & Risk Assessment</h2>
-      <p>Select an option from the dropdown to inspect upfront capital outlay (left axis) against post-tax wealth trajectory (right axis), alongside the live Risk Meter.</p>
+      <p>Select an option from the dropdown to inspect upfront capital outlay (left axis) against projected net wealth after modelled taxes (right axis), alongside the live Risk Meter.</p>
     </div>
   </div>
 
@@ -349,8 +377,8 @@ summary{font-weight:750;cursor:pointer}
       <section class="card">
         <div class="chart-header">
           <div>
-            <h2>Investment Required vs. Post-Tax Returns Across Timeline</h2>
-            <p class="small muted">Bars show upfront cash required today (Left Axis); Line shows cumulative post-tax wealth at each milestone (Right Axis).</p>
+            <h2>Investment Required vs. Projected Net Wealth After Modelled Taxes</h2>
+            <p class="small muted">Bars show upfront cash required today (Left Axis); Line shows projected net wealth after modelled taxes at each milestone (Right Axis).</p>
           </div>
           <div class="chart-controls">
             <label for="chartOptSelect" class="small" style="font-weight:700">Strategy:</label>
@@ -368,7 +396,7 @@ summary{font-weight:750;cursor:pointer}
         <div class="legend">
           <div class="leg-item"><span class="leg-swatch" style="background:#d97706"></span>Upfront Cash Required Today (Left Axis)</div>
           <div class="leg-item"><span class="leg-swatch" style="background:#0a8f74"></span>Immediate Net Cash Received Today (Left Axis)</div>
-          <div class="leg-item"><span class="leg-line" style="background:#2c52d4"></span>Projected Post-Tax Net Wealth (Right Axis)</div>
+          <div class="leg-item"><span class="leg-line" style="background:#2c52d4"></span>Projected Net Wealth After Modelled Taxes (Right Axis)</div>
         </div>
         <p class="note" id="chartCaption" style="margin-top:10px"></p>
       </section>
@@ -1201,7 +1229,7 @@ function renderDualChart(c, caseKey){
       ${dots}
     </svg>
   `;
-  $('chartCaption').textContent = `${strategy.meta.label} — ${strategy.action} Modelled net cash today: ${inr(strategy.cash)}; fresh funds required today: ${inr(strategy.funds)}. The line plots this case's post-tax wealth at each timeline milestone.`;
+  $('chartCaption').textContent = `${strategy.meta.label} — ${strategy.action} Modelled net cash today: ${inr(strategy.cash)}; fresh funds required today: ${inr(strategy.funds)}. The line plots this case's projected net wealth after modelled taxes at each timeline milestone.`;
 }
 
 let selectedCaseKey = 'o1c1';
@@ -1213,7 +1241,7 @@ const CASE_META = [
   {key:'o3',label:'Option 3',short:'O3',title:'Exercise all from India',opt:3,cls:'s5',tag:'Full exercise'},
   {key:'o4',label:'Option 4',short:'O4',title:'Do nothing now',opt:4,cls:'s6',tag:'Preserve options'}
 ];
-function buildCaseStrategies(c){
+function buildCaseStrategies(c, msIdx){
   const n=c.n,b=c.b,r=c.r,k=c.k,f=c.f,fx=c.fx,buy=v('buyPrice');
   const exerciseBuy=b*k*fx, perqBuy=delta(b*Math.max(0,f-k)*fx), buyGross=b*buy*fx;
   const case1Cash=Math.max(0,buyGross-exerciseBuy-perqBuy);
@@ -1230,10 +1258,51 @@ function buildCaseStrategies(c){
     {key:'o3',opt:3,cash:0,funds:c.fundsReq3INR,remaining:0,owned:n,paper:n*Math.max(0,f-k)*fx,wealth:base[2].wealthSeries.slice(),risk:base[2].risk.score,action:'Remit the full strike amount, settle exercise-date perquisite tax and applicable TCS; hold all allotted shares.'},
     {key:'o4',opt:4,cash:0,funds:0,remaining:n,owned:0,paper:c.intrinsic4INR,wealth:base[3].wealthSeries.slice(),risk:base[3].risk.score,action:'Take no action now; monitor expiry, leaver clauses, future exercise funding and liquidity events.'}
   ];
-  return defs.map(d=>({...d,meta:CASE_META.find(m=>m.key===d.key),riskLabel:d.risk<38?'Lower':d.risk<65?'Moderate':'Higher'}));
+  return defs.map(d=>{
+    // Current-day remittance and tax split for each of the six settlement routes.
+    // Capital gains are shown as zero today: the model taxes gains only at a later share-sale milestone.
+    const remittanceByCase={
+      o1c1:exerciseBuy,
+      o1c2:0,
+      o2c1:Math.max(0,c.short2USD*fx),
+      o2c2:pathBPrincipal,
+      o3:c.costAllUSD*fx,
+      o4:0
+    };
+    const tcsByCase={
+      o1c1:tcs(exerciseBuy),
+      o1c2:0,
+      o2c1:c.tcs2INR,
+      o2c2:pathBTcs,
+      o3:c.tcs3INR,
+      o4:0
+    };
+    const perqByCase={
+      o1c1:c.buyTaxINR,
+      o1c2:c.buyTaxINR,
+      o2c1:c.buyTaxINR+c.tRemINR,
+      o2c2:c.buyTaxINR+c.tRemINR,
+      o3:c.tAllINR,
+      o4:0
+    };
+    // Tax timing: perquisite tax is triggered on exercise/allotment (or taxable cashless
+    // settlement as assumed by this workbook), not merely when shares are later sold.
+    // Unexercised options carry a deferred, illustrative perquisite tax at the selected
+    // milestone FMV; already-exercised shares instead carry capital-gains tax on sale.
+    const horizon = milestones[Math.max(0, Math.min(msIdx ?? milestones.length-1, milestones.length-1))];
+    const futureExerciseOptions = (d.key==='o1c1' || d.key==='o1c2') ? r : (d.key==='o4' ? n : 0);
+    const futurePerqTax = delta(futureExerciseOptions * Math.max(0, horizon.price-k) * fx);
+    const sharesSubjectToCG = (d.key==='o2c1' || d.key==='o2c2') ? r : (d.key==='o3' ? n : 0);
+    const cgRate = horizon.months > 24 ? v('ltcg') : v('stcg');
+    const cgGain = sharesSubjectToCG * Math.max(0, horizon.price-f) * fx;
+    const cgTaxAtExit = Math.max(0,cgGain) * cgRate/100 * (1+v('cgSurcharge')/100) * (1+v('cess')/100);
+    return {...d,remit:remittanceByCase[d.key]||0,tcsTax:tcsByCase[d.key]||0,
+      cgTaxNow:0,cgTax:cgTaxAtExit,perqTaxNow:perqByCase[d.key]||0,perqTaxDeferred:futurePerqTax,
+      taxHorizon:horizon.label,meta:CASE_META.find(m=>m.key===d.key),riskLabel:d.risk<38?'Lower':d.risk<65?'Moderate':'Higher'};
+  });
 }
 function renderCaseOverview(c, sel, msIdx){
-  const cases=buildCaseStrategies(c), active=cases.find(x=>x.key===selectedCaseKey)||cases[0];
+  const cases=buildCaseStrategies(c, msIdx), active=cases.find(x=>x.key===selectedCaseKey)||cases[0];
   selectedCaseKey=active.key;
   const last=milestones.length-1, lastM=milestones[last];
   const val=(x,i)=>x.wealth[i]||0;
@@ -1244,8 +1313,13 @@ function renderCaseOverview(c, sel, msIdx){
       <div class="snap-title">${x.meta.title}</div>
       <div class="snap-row"><span class="snap-lbl">Net cash today</span><span class="snap-val">${inr(x.cash)}</span></div>
       <div class="snap-row"><span class="snap-lbl">Funds required today</span><span class="snap-val">${inr(x.funds)}</span></div>
+      <div class="snap-row"><span class="snap-lbl">Funds to be remitted now</span><span class="snap-val">${inr(x.remit)}</span></div>
+      <div class="snap-row"><span class="snap-lbl">TCS</span><span class="snap-val">${inr(x.tcsTax)}</span></div>
+      <div class="snap-row"><span class="snap-lbl">Capital Gains Tax · at sale (${x.taxHorizon})</span><span class="snap-val">${inr(x.cgTax)}</span></div>
+      <div class="snap-row"><span class="snap-lbl">Perquisite Tax · payable now</span><span class="snap-val">${inr(x.perqTaxNow)}</span></div>
+      <div class="snap-row"><span class="snap-lbl">Perquisite Tax · deferred to future exercise*</span><span class="snap-val">${inr(x.perqTaxDeferred)}</span></div>
       <div class="snap-row"><span class="snap-lbl">Options / shares retained</span><span class="snap-val">${Math.round(x.remaining||x.owned).toLocaleString('en-IN')} ${x.remaining?'options':'shares'}</span></div>
-      <div class="snap-row"><span class="snap-lbl">Projected wealth · ${lastM.label}</span><span class="snap-val" style="color:var(--blue)">${crore(end)}</span></div>
+      <div class="snap-row"><span class="snap-lbl">Projected net wealth · ${lastM.label}</span><span class="snap-val" style="color:var(--blue)">${crore(end)}</span></div>
       <div class="snap-row"><span class="snap-lbl">Risk exposure</span><span class="snap-val">${x.riskLabel}</span></div>
     </article>`;
   }).join('');
@@ -1255,7 +1329,7 @@ function renderCaseOverview(c, sel, msIdx){
       <div><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="eyebrow">${x.meta.label}</span><span class="case-pill">${x.meta.tag}</span></div>
       <h2 style="margin-top:8px">${x.meta.title}</h2>
       <p class="strat-desc">${({o1c1:'Exercise and fund the tendered tranche before sale. Proceeds are received after the initial cash and tax outflow.',o1c2:'Treat the buyback spread as net/cashless settlement proceeds. The balance remains as unexercised options.',o2c1:'Use eligible US buyback proceeds directly against the remaining exercise cost and tax; remit only the shortfall.',o2c2:'Route the buyback proceeds to India and then make a fresh outward remittance for the remaining exercise.',o3:'Exercise all vested options using funds remitted from India and retain the resulting shares.',o4:'Do not exercise or sell now; preserve all vested options subject to expiry and leaver provisions.'})[x.key]}</p>
-      <div class="metric-box"><div class="m-row"><span class="m-lbl">Net cash today</span><span class="m-val">${inr(x.cash)}</span></div><div class="m-row"><span class="m-lbl">Funds required today</span><span class="m-val">${inr(x.funds)}</span></div><div class="m-row"><span class="m-lbl">Retained paper / equity value</span><span class="m-val">${inr(x.paper)}</span></div><div class="m-row"><span class="m-lbl">Wealth @ ${milestones[Math.min(2,last)].label}</span><span class="m-val">${crore(mid)}</span></div><div class="m-row"><span class="m-lbl">Wealth @ ${lastM.label}</span><span class="m-val">${crore(end)}</span></div><div class="m-row"><span class="m-lbl">Risk score</span><span class="m-val">${x.risk}/100 · ${x.riskLabel}</span></div></div></div>
+      <div class="metric-box"><div class="m-row"><span class="m-lbl">Net cash today</span><span class="m-val">${inr(x.cash)}</span></div><div class="m-row"><span class="m-lbl">Funds required today</span><span class="m-val">${inr(x.funds)}</span></div><div class="m-row"><span class="m-lbl">Funds to be remitted now</span><span class="m-val">${inr(x.remit)}</span></div><div class="m-row"><span class="m-lbl">TCS</span><span class="m-val">${inr(x.tcsTax)}</span></div><div class="m-row"><span class="m-lbl">Capital Gains Tax · at sale (${x.taxHorizon})</span><span class="m-val">${inr(x.cgTax)}</span></div><div class="m-row"><span class="m-lbl">Perquisite Tax · payable now</span><span class="m-val">${inr(x.perqTaxNow)}</span></div><div class="m-row"><span class="m-lbl">Perquisite Tax · deferred to future exercise*</span><span class="m-val">${inr(x.perqTaxDeferred)}</span></div><div class="m-row"><span class="m-lbl">Retained paper / equity value</span><span class="m-val">${inr(x.paper)}</span></div><div class="m-row"><span class="m-lbl">Wealth @ ${milestones[Math.min(2,last)].label}</span><span class="m-val">${crore(mid)}</span></div><div class="m-row"><span class="m-lbl">Wealth @ ${lastM.label}</span><span class="m-val">${crore(end)}</span></div><div class="m-row"><span class="m-lbl">Risk score</span><span class="m-val">${x.risk}/100 · ${x.riskLabel}</span></div></div></div>
       <div class="card-select"><span class="small muted">${x.meta.label} · select to inspect all comparisons</span><span class="pill ${isActive?'green':'blue'}">${isActive?'Selected':'Inspect case'}</span></div>
     </article>`;
   }).join('');
@@ -1273,7 +1347,7 @@ function renderCaseOverview(c, sel, msIdx){
     row('Retained intrinsic / equity value','Indicative value at current FMV; not cash in hand',cases.map(x=>inr(x.paper)))+
     row('Action required','Core execution step',cases.map(x=>`<span style="white-space:normal;display:inline-block;max-width:210px;text-align:right;font-size:11px">${x.action}</span>`))+
     row(`Opportunity loss vs best · ${milestones[msIdx].label}`,'Difference from highest modelled wealth at selected horizon',oppLoss)+
-    milestones.map((m,i)=>row(`Projected wealth · ${m.label} ($${m.price.toFixed(2)})`,`Post-tax wealth illustration at ${m.months} months`,cases.map(x=>inr(val(x,i))))).join('')+
+    milestones.map((m,i)=>row(`Projected net wealth · ${m.label} ($${m.price.toFixed(2)})`,`Net wealth after modelled taxes at ${m.months} months`,cases.map(x=>inr(val(x,i))))).join('')+
     row(`ROI on fresh cash · ${lastM.label}`,'Illustrative return relative to case-specific fresh cash outlay',roi)+
     row('Risk score','Liquidity, employment window, capital and execution exposure',cases.map(x=>`<b>${x.risk}/100</b> (${x.riskLabel})`));
   $('compareRows').innerHTML=matrix;
@@ -1282,7 +1356,7 @@ function renderCaseOverview(c, sel, msIdx){
   $('oppCards').innerHTML=cases.filter(x=>x.key!==active.key).map(x=>{
     const d=val(x,msIdx)-val(active,msIdx), cash=x.cash-active.cash, funds=x.funds-active.funds, risk=x.risk-active.risk;
     return `<div class="opp-card"><h4>${x.meta.label} · ${x.meta.title}</h4>
-      <div class="opp-stat"><span>Projected wealth difference</span><b class="${d>=0?'pos':'neg'}">${d>=0?'+':''}${inr(d)}</b></div>
+      <div class="opp-stat"><span>Projected net wealth difference</span><b class="${d>=0?'pos':'neg'}">${d>=0?'+':''}${inr(d)}</b></div>
       <div class="opp-stat"><span>Opportunity loss if choosing ${active.meta.short}</span><b class="${d>0?'neg':'pos'}">${d>0?inr(d):'₹0 vs this case'}</b></div>
       <div class="opp-stat"><span>Net cash today difference</span><b class="${cash>=0?'pos':'neg'}">${cash>=0?'+':''}${inr(cash)}</b></div>
       <div class="opp-stat"><span>Additional funding difference</span><b class="${funds<=0?'pos':'neg'}">${funds>=0?'+':''}${inr(funds)}</b></div>
