@@ -521,8 +521,33 @@ summary{font-weight:750;cursor:pointer}
   <div class="section" id="tax">
     <div>
       <h2>05 · Exercise Outflow Tax Components, Early-Exercise Advantage & Life-Event Stress Test</h2>
-      <p>Granular breakdown of Income Tax (perquisite) and LRS TCS at funds outflow, plus tax savings from exercising early at current FMV vs. deferring to a higher future exit price.</p>
+      <p>Granular breakdown of Income Tax (perquisite), Capital Gains, and LRS TCS across all four options, plus tax savings from exercising early at current FMV vs. deferring to exit.</p>
     </div>
+  </div>
+
+  <!-- NEW VISUAL CHART: Tax Payable & TCS Breakdown by Option -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="chart-header">
+      <div>
+        <h2>Tax Payable & LRS TCS Comparison Across Options 1–4</h2>
+        <p class="small muted">Stacked permanent Income Tax (Perquisite Tax Today + Perquisite Tax at Exit + Capital Gains Tax) alongside LRS TCS cash outflow (recoverable ITR credit).</p>
+      </div>
+      <div class="chart-controls">
+        <label for="taxChartMilestone" class="small" style="font-weight:700">Exit Horizon:</label>
+        <select id="taxChartMilestone"></select>
+        <label class="toggle" style="font-size:12px;margin-left:6px">
+          <input type="checkbox" id="toggleTcsBar" checked> Show LRS TCS (Credit)
+        </label>
+      </div>
+    </div>
+    <div class="svg-wrap" id="taxBreakdownChart"></div>
+    <div class="legend">
+      <div class="leg-item"><span class="leg-swatch" style="background:#2c52d4"></span>Perquisite Tax Paid Today (Salary Slab)</div>
+      <div class="leg-item"><span class="leg-swatch" style="background:#7c3aed"></span>Perquisite Tax Paid at Exit (Salary Slab)</div>
+      <div class="leg-item"><span class="leg-swatch" style="background:#0a8f74"></span>Capital Gains Tax at Exit (LTCG / STCG)</div>
+      <div class="leg-item"><span class="leg-swatch" style="background:#d97706"></span>LRS TCS Outflow Today (20% Recoverable Credit)</div>
+    </div>
+    <p class="note" id="taxChartNote" style="margin-top:10px"></p>
   </div>
 
   <!-- NEW TABLE 1: Tax Components Applicable at Funds Outflow for Exercising Exercisable Options -->
@@ -997,6 +1022,132 @@ function calc(){
   };
 }
 
+function renderTaxChart(c){
+  const selEl = $('taxChartMilestone');
+  const prevIdx = selEl.value !== '' ? Number(selEl.value) : milestones.length - 1;
+  selEl.innerHTML = milestones.map((m, idx) => `<option value="${idx}">${m.label} ($${m.price.toFixed(2)})</option>`).join('');
+  selEl.value = String(Math.min(prevIdx, milestones.length - 1));
+  const mIdx = Number(selEl.value);
+  const ms = milestones[mIdx];
+  const fx = c.fx;
+  const exit = ms.price;
+  const isLTCG = ms.months > 24;
+  const cgRate = (isLTCG ? v('ltcg') : v('stcg')) / 100;
+  const cgMult = (1 + v('cgSurcharge') / 100) * (1 + v('cess') / 100);
+  const showTcs = $('toggleTcsBar').checked;
+
+  // Compute exact tax components for each of Options 1, 2, 3, 4 at milestone `ms`:
+  // Option 1: Perquisite tax today = buyTaxINR (on 35% buyback); Perquisite tax at exit = delta(r * max(0, exit - k) * fx); CG = 0; TCS = 0
+  const o1_perqToday = c.buyTaxINR;
+  const o1_perqExit = delta(c.r * Math.max(0, exit - c.k) * fx);
+  const o1_cg = 0;
+  const o1_tcs = 0;
+
+  // Option 2: Perquisite tax today = buyTaxINR + tRemINR; Perquisite tax at exit = 0; CG at exit = r * max(0, exit - f) * fx * cgRate * cgMult; TCS today = tcs2INR
+  const o2_perqToday = c.buyTaxINR + c.tRemINR;
+  const o2_perqExit = 0;
+  const o2_cg = c.r * Math.max(0, exit - c.f) * fx * cgRate * cgMult;
+  const o2_tcs = c.tcs2INR;
+
+  // Option 3: Perquisite tax today = tAllINR; Perquisite tax at exit = 0; CG at exit = n * max(0, exit - f) * fx * cgRate * cgMult; TCS today = tcs3INR
+  const o3_perqToday = c.tAllINR;
+  const o3_perqExit = 0;
+  const o3_cg = c.n * Math.max(0, exit - c.f) * fx * cgRate * cgMult;
+  const o3_tcs = c.tcs3INR;
+
+  // Option 4: Perquisite tax today = 0; Perquisite tax at exit = delta(n * max(0, exit - k) * fx); CG = 0; TCS = 0
+  const o4_perqToday = 0;
+  const o4_perqExit = delta(c.n * Math.max(0, exit - c.k) * fx);
+  const o4_cg = 0;
+  const o4_tcs = 0;
+
+  const data = [
+    { opt: 1, name: 'Option 1 · Partial Cashless', perqToday: o1_perqToday, perqExit: o1_perqExit, cg: o1_cg, tcs: o1_tcs },
+    { opt: 2, name: 'Option 2 · Cashless Reinvest', perqToday: o2_perqToday, perqExit: o2_perqExit, cg: o2_cg, tcs: o2_tcs },
+    { opt: 3, name: 'Option 3 · Full Exercise', perqToday: o3_perqToday, perqExit: o3_perqExit, cg: o3_cg, tcs: o3_tcs },
+    { opt: 4, name: 'Option 4 · Do Nothing', perqToday: o4_perqToday, perqExit: o4_perqExit, cg: o4_cg, tcs: o4_tcs }
+  ];
+
+  const maxVal = Math.max(1e6, ...data.map(d => Math.max(d.perqToday + d.perqExit + d.cg, showTcs ? d.tcs : 0))) * 1.24;
+
+  const W = 860, H = 330, padL = 78, padR = 30, padT = 32, padB = 58;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const yScale = val => padT + plotH - (val / maxVal) * plotH;
+  const zeroY = yScale(0);
+
+  let grid = '';
+  for(let i = 0; i <= 4; i++){
+    const y = padT + (plotH * i / 4);
+    const val = maxVal * (1 - i / 4);
+    grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e6ecf5" stroke-width="1"/>`;
+    grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64718a">${crore(val)}</text>`;
+  }
+
+  const groupW = plotW / 4;
+  let barsSvg = '';
+
+  data.forEach((d, idx) => {
+    const cx = padL + groupW * (idx + 0.5);
+    const permTotal = d.perqToday + d.perqExit + d.cg;
+    const barW = showTcs ? 44 : 58;
+    const permX = showTcs ? (cx - barW - 4) : (cx - barW / 2);
+
+    // Stacked segments for Permanent Income Tax:
+    // Bottom: perqToday (#2c52d4)
+    // Middle: perqExit (#7c3aed)
+    // Top: cg (#0a8f74)
+    let curY = zeroY;
+    const segs = [
+      { val: d.perqToday, color: '#2c52d4', tag: 'Perq Today' },
+      { val: d.perqExit, color: '#7c3aed', tag: 'Perq Exit' },
+      { val: d.cg, color: '#0a8f74', tag: isLTCG ? 'LTCG' : 'STCG' }
+    ];
+    segs.forEach(seg => {
+      if(seg.val > 0){
+        const h = (seg.val / maxVal) * plotH;
+        curY -= h;
+        barsSvg += `<rect x="${permX}" y="${curY}" width="${barW}" height="${h}" fill="${seg.color}" stroke="#fff" stroke-width="0.8"/>`;
+        if(h >= 16){
+          barsSvg += `<text x="${permX + barW/2}" y="${curY + h/2 + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">${crore(seg.val).replace('₹','')}</text>`;
+        }
+      }
+    });
+
+    // Total permanent tax label above stack
+    barsSvg += `<text x="${permX + barW/2}" y="${curY - 15}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#131f37">${crore(permTotal)}</text>`;
+    barsSvg += `<text x="${permX + barW/2}" y="${curY - 4}" text-anchor="middle" font-size="9" font-weight="600" fill="#5c6a82">Total Tax</text>`;
+
+    // Side bar for LRS TCS (if enabled)
+    if(showTcs){
+      const tcsX = cx + 4;
+      if(d.tcs > 0){
+        const th = (d.tcs / maxVal) * plotH;
+        const ty = zeroY - th;
+        barsSvg += `<rect x="${tcsX}" y="${ty}" width="${barW}" height="${th}" rx="3" fill="#d97706" opacity="0.9"/>`;
+        barsSvg += `<text x="${tcsX + barW/2}" y="${ty - 15}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#b45309">${crore(d.tcs)}</text>`;
+        barsSvg += `<text x="${tcsX + barW/2}" y="${ty - 4}" text-anchor="middle" font-size="9" font-weight="600" fill="#b45309">TCS Credit</text>`;
+      } else {
+        barsSvg += `<rect x="${tcsX + 6}" y="${zeroY - 3}" width="${barW - 12}" height="3" rx="1.5" fill="#cbd5e1"/>`;
+        barsSvg += `<text x="${tcsX + barW/2}" y="${zeroY - 7}" text-anchor="middle" font-size="9" fill="#64718a">₹0 TCS</text>`;
+      }
+    }
+
+    // X-axis labels
+    barsSvg += `<text x="${cx}" y="${H - 32}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#131f37">${d.name}</text>`;
+    barsSvg += `<text x="${cx}" y="${H - 16}" text-anchor="middle" font-size="10" fill="#5c6a82">Perm. Tax: ${inr(permTotal)}${showTcs && d.tcs > 0 ? ' · TCS: ' + inr(d.tcs) : ''}</text>`;
+  });
+
+  $('taxBreakdownChart').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:350px;display:block">
+      ${grid}
+      <text x="15" y="${padT + plotH/2}" transform="rotate(-90 15,${padT + plotH/2})" text-anchor="middle" font-size="10.5" font-weight="800" fill="#5c6a82">INR Amount (Crores)</text>
+      ${barsSvg}
+    </svg>
+  `;
+
+  $('taxChartNote').textContent = `At ${ms.label} ($${exit.toFixed(2)}/share, ${ms.months} months — ${isLTCG ? 'LTCG regime' : 'STCG regime'}): Option 3 incurs ${inr(o3_perqToday + o3_cg)} total permanent tax (${inr(o3_perqToday)} perquisite today + ${inr(o3_cg)} capital gains at exit) vs. ${inr(o4_perqExit)} perquisite tax under Option 4—saving ${inr(Math.max(0, o4_perqExit - (o3_perqToday + o3_cg)))} in permanent tax by exercising early.`;
+}
+
 function renderDualChart(c, selOpt){
   const o = c.byOpt[selOpt - 1];
   const labels = ['Today', ...milestones.map(m => m.label)];
@@ -1161,6 +1312,7 @@ function render(rebuildTimeline = false){
 
   $('chartOptSelect').value = String(sel);
   renderDualChart(c, sel);
+  renderTaxChart(c);
 
   // Render Sticky Risk Side Pane
   const activeObj = c.byOpt[sel - 1];
@@ -1553,6 +1705,8 @@ $('chartOptSelect').addEventListener('change', e => {
   render(false);
 });
 $('oppMilestoneSelect').addEventListener('change', () => render(false));
+$('taxChartMilestone').addEventListener('change', () => render(false));
+$('toggleTcsBar').addEventListener('change', () => render(false));
 
 $('reset').addEventListener('click', () => {
   const defaults = {
