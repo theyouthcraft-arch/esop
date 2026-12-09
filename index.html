@@ -58,20 +58,7 @@ h3{font-size:14px;margin:12px 0 6px}
 .cols{grid-template-columns:1fr 1fr}
 .main-side{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}
-.kpi{padding:14px 16px;border-top:4px solid var(--blue);cursor:pointer;transition:box-shadow .15s,transform .15s}
-.kpi:hover{transform:translateY(-1px)}
-.kpi.k2{border-top-color:var(--teal)}
-.kpi.k3{border-top-color:var(--purple)}
-.kpi.k4{border-top-color:var(--amber)}
-.kpi.active-kpi{box-shadow:0 0 0 2px var(--blue),var(--shadow)}
-.kpi.k2.active-kpi{box-shadow:0 0 0 2px var(--teal),var(--shadow)}
-.kpi.k3.active-kpi{box-shadow:0 0 0 2px var(--purple),var(--shadow)}
-.kpi.k4.active-kpi{box-shadow:0 0 0 2px var(--amber),var(--shadow)}
-.snap-title{font-size:13.5px;font-weight:800;color:var(--ink);margin:3px 0 8px}
-.snap-row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;padding:3.5px 0;border-bottom:1px dashed #e3e9f3;gap:6px}
-.snap-row:last-child{border-bottom:0}
-.snap-lbl{color:var(--muted);font-weight:600}
-.snap-val{font-weight:800;color:var(--ink);text-align:right}
+.kpi{padding:15px 17px}
 .eyebrow{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
 .value{font-size:clamp(20px,2.2vw,27px);font-weight:850;letter-spacing:-.035em;margin:5px 0}
 .muted,.note{color:var(--muted)}
@@ -218,8 +205,29 @@ summary{font-weight:750;cursor:pointer}
     <b>Planning tool, not tax or legal advice:</b> All inputs and price trajectories are editable. Figures are educational estimates and do not verify your grant agreement, 409A/merchant banker valuation, cashless settlement mechanics, or FEMA/LRS eligibility.
   </div>
 
-  <!-- Top Snapshot: Options 1, 2, 3, 4 Sequentially -->
-  <div class="grid kpis" id="topSnapshotGrid"></div>
+  <!-- Top KPIs -->
+  <div class="grid kpis">
+    <div class="card kpi">
+      <div class="eyebrow">Option 1 · Net Cash Today</div>
+      <div class="value" id="kCash">—</div>
+      <div class="small muted" id="kCashSub">After perquisite tax on buyback</div>
+    </div>
+    <div class="card kpi">
+      <div class="eyebrow">Option 3 · Full Upfront Funding</div>
+      <div class="value" id="kFull">—</div>
+      <div class="small muted">Strike + perquisite tax + LRS TCS</div>
+    </div>
+    <div class="card kpi">
+      <div class="eyebrow">Unexercised Intrinsic Value (Opt 1)</div>
+      <div class="value" id="kIntrinsic">—</div>
+      <div class="small muted" id="kRemain">Paper spread at current FMV (not cash)</div>
+    </div>
+    <div class="card kpi">
+      <div class="eyebrow">Active Strategy Focus</div>
+      <div class="value" id="kSelected">Option 1</div>
+      <div class="small muted" id="kSelHint">Drives Risk Meter, Chart & Opportunity Cost</div>
+    </div>
+  </div>
 
   <!-- SECTION 01: FOUR STRATEGY EXPLANATORY CARDS -->
   <div class="section" id="strategies">
@@ -681,6 +689,11 @@ function tcs(remit){
 // Risk Engine for all 4 options
 function computeRisk(opt, c){
   let fx = c.fx;
+  // Base structural risk:
+  // Opt 1: 26 (retains 65% unexercised, gets 35% cash)
+  // Opt 2: 44 (commits buyback cash + shortfall into illiquid shares)
+  // Opt 3: 62 (maximum upfront LRS cash + tax + 100% illiquid shares)
+  // Opt 4: 48 (zero cash outlay, but 100% exposed to termination window & no guaranteed buyback)
   let score = opt === 1 ? 26 : opt === 2 ? 44 : opt === 3 ? 62 : 48;
   let why = [];
 
@@ -726,6 +739,7 @@ function computeRisk(opt, c){
       why.push(['Emergency exercise exceeds buffer', 'Rescue cost (' + inr(remCostINR + remTaxINR) + ') exceeds your liquid buffer.']);
     }
   } else {
+    // Options 2 and 3 hold exercised shares (no expiry clock, but illiquidity & capital at risk)
     why.push(['No option expiry clock', 'Options are already exercised into shares; immune to 90-day termination forfeiture.']);
     const upfrontINR = opt === 2 ? c.f2 * fx : c.f3 * fx;
     if(upfrontINR > v('buffer')){
@@ -764,33 +778,40 @@ function computeRisk(opt, c){
 
 function calc(){
   const n = v('shares'), k = v('strike'), f = v('fmv'), p = v('buyPct') / 100, price = v('buyPrice'), fx = v('fx');
-  const b = n * p;
-  const r = n - b;
+  const b = n * p; // shares tendered in buyback
+  const r = n - b; // remaining 65%
 
+  // Buyback cash & tax
   const buySpread = Math.max(0, price - k);
   const buyBenefitINR = b * buySpread * fx;
   const buyTaxINR = delta(buyBenefitINR);
   const buyNetUSD = Math.max(0, b * buySpread - buyTaxINR / fx);
   const buyNetINR = buyNetUSD * fx;
 
+  // Perquisite tax on exercising remaining 65% or all 100% at current FMV
   const perqRemINR = r * Math.max(0, f - k) * fx;
   const tRemINR = delta(perqRemINR);
   const perqAllINR = n * Math.max(0, f - k) * fx;
   const tAllINR = delta(perqAllINR);
 
+  // Exercise strike costs
   const costRemUSD = r * k;
   const costAllUSD = n * k;
 
+  // Option 2 funding: net buyback proceeds applied towards remaining strike + remaining perquisite tax
   const short2USD = Math.max(0, costRemUSD + tRemINR / fx - buyNetUSD);
   const tcs2INR = tcs(short2USD * fx);
   const fundsReq2INR = short2USD * fx + tcs2INR;
 
+  // Option 3 funding: 100% strike + 100% perquisite tax + TCS on strike remittance
   const tcs3INR = tcs(costAllUSD * fx);
   const fundsReq3INR = costAllUSD * fx + tAllINR + tcs3INR;
 
+  // Unexercised intrinsic value today (paper value, not cash)
   const intrinsic1INR = r * Math.max(0, f - k) * fx;
   const intrinsic4INR = n * Math.max(0, f - k) * fx;
 
+  // Wealth at a given milestone { price, months }
   function wealthAt(opt, ms){
     const exit = ms.price;
     const isLTCG = ms.months > 24;
@@ -798,6 +819,7 @@ function calc(){
     const cgMult = (1 + v('cgSurcharge') / 100) * (1 + v('cess') / 100);
 
     if(opt === 1){
+      // Already received buyNetINR; remaining r options exercised & sold at exit price (taxed as perquisite on exit spread)
       const futSpread = Math.max(0, exit - k);
       const futPerqINR = r * futSpread * fx;
       const futTaxINR = delta(futPerqINR);
@@ -805,18 +827,23 @@ function calc(){
       return buyNetINR + futNetINR;
     }
     if(opt === 2){
+      // Tendered b in buyback, exercised r today (cost base = current FMV f). At exit, sell r shares.
       const grossExitINR = r * exit * fx;
       const capGainINR = Math.max(0, r * (exit - f) * fx);
       const cgTaxINR = capGainINR * cgRate * cgMult;
+      // Net wealth = buyNetINR - (costRemUSD*fx + tRemINR) + grossExitINR - cgTaxINR
+      // Note: TCS is a tax credit (cash-flow neutral in final wealth)
       return buyNetINR - (costRemUSD * fx + tRemINR) + grossExitINR - cgTaxINR;
     }
     if(opt === 3){
+      // Exercised all n today (cost base = current FMV f). At exit, sell n shares.
       const grossExitINR = n * exit * fx;
       const capGainINR = Math.max(0, n * (exit - f) * fx);
       const cgTaxINR = capGainINR * cgRate * cgMult;
       return -(costAllUSD * fx + tAllINR) + grossExitINR - cgTaxINR;
     }
     if(opt === 4){
+      // Kept all n unexercised; exercised & sold at exit price (taxed as perquisite on exit spread)
       const futSpread = Math.max(0, exit - k);
       const futPerqINR = n * futSpread * fx;
       const futTaxINR = delta(futPerqINR);
@@ -826,7 +853,7 @@ function calc(){
   }
 
   const byOpt = [1, 2, 3, 4].map(opt => {
-    const cashToday = (opt === 1) ? buyNetINR : 0;
+    const cashToday = (opt === 1) ? buyNetINR : 0; // In Opt 2, buyback cash is reinvested
     const grossBuyback = (opt === 1 || opt === 2) ? buyNetINR : 0;
     const fundsReq = opt === 1 ? 0 : opt === 2 ? fundsReq2INR : opt === 3 ? fundsReq3INR : 0;
     const optsRemaining = opt === 1 ? r : opt === 4 ? n : 0;
@@ -846,14 +873,17 @@ function calc(){
   };
 }
 
+// SVG Dual-Axis Chart
 function renderDualChart(c, selOpt){
   const o = c.byOpt[selOpt - 1];
   const labels = ['Today', ...milestones.map(m => m.label)];
+  // Left axis bars (Today only: Funds Required vs Cash Received Today)
   const barReq = o.fundsReq;
   const barCash = o.cashToday;
   const maxLeft = Math.max(1e6, barReq, barCash) * 1.25;
 
-  const todayNetWealth = o.cashToday - o.fundsReq;
+  // Right axis line (Wealth at Today + each milestone)
+  const todayNetWealth = o.cashToday - o.fundsReq; // immediate liquid position
   const lineVals = [todayNetWealth, ...o.wealthSeries];
   const minRight = Math.min(0, ...lineVals);
   const maxRight = Math.max(1e6, ...lineVals) * 1.15;
@@ -876,6 +906,7 @@ function renderDualChart(c, selOpt){
     gridLines += `<text x="${W - padR + 8}" y="${y + 4}" text-anchor="start" font-size="10.5" fill="#2c52d4" font-weight="600">${crore(rVal)}</text>`;
   }
 
+  // Bars at index 0 ("Today")
   const zeroY = yLeft(0);
   let bars = '';
   if(barReq > 0){
@@ -893,6 +924,7 @@ function renderDualChart(c, selOpt){
     bars += `<text x="${padL}" y="${zeroY - 9}" text-anchor="middle" font-size="10" font-weight="700" fill="#64718a">₹0 Today</text>`;
   }
 
+  // Line & points across all milestones
   const pts = lineVals.map((val, i) => [padL + i * stepX, yRight(val)]);
   const poly = pts.map(p => p.join(',')).join(' ');
   const dots = pts.map((p, i) => {
@@ -932,49 +964,19 @@ function render(rebuildTimeline = false){
   const fx = c.fx;
   const sel = Number(document.querySelector('input[name=pick]:checked')?.value || 1);
 
+  // Sync dynamic labels inside strategy cards
   document.querySelectorAll('.lbl-pct').forEach(el => el.textContent = v('buyPct') + '%');
   document.querySelectorAll('.lbl-rem-pct').forEach(el => el.textContent = Math.max(0, 100 - v('buyPct')) + '%');
   document.querySelectorAll('.lbl-buyprice').forEach(el => el.textContent = '$' + v('buyPrice').toFixed(2));
   document.querySelectorAll('.lbl-shares').forEach(el => el.textContent = Math.round(c.n).toLocaleString('en-IN'));
   document.querySelectorAll('.lbl-win').forEach(el => el.textContent = v('window'));
 
-  // Update Top Snapshot (Option 1, 2, 3, 4 sequentially)
-  const lastMs = milestones[milestones.length - 1];
-  const optTitles = {
-    1: 'Partial Cashless & Hold',
-    2: 'Cashless & Reinvest',
-    3: 'Full Exercise & Hold',
-    4: 'Do Nothing & Preserve'
-  };
-  const kpiClasses = ['', 'k2', 'k3', 'k4'];
-  $('topSnapshotGrid').innerHTML = [1, 2, 3, 4].map(opt => {
-    const o = c.byOpt[opt - 1];
-    const valRemFMV = o.optsRemaining > 0
-      ? o.intrinsicVal
-      : o.sharesOwned * c.f * fx;
-    const remNote = o.optsRemaining > 0 ? ' (opts)' : ' (shares)';
-    const wFinal = o.wealthSeries[milestones.length - 1];
-    return `
-      <div class="card kpi ${kpiClasses[opt - 1]} ${opt === sel ? 'active-kpi' : ''}" data-snap-opt="${opt}">
-        <div style="display:flex;justify-content:space-between;align-items:center">
-          <span class="eyebrow">Option ${opt}</span>
-          <span class="pill ${o.risk.score < 38 ? 'green' : o.risk.score < 65 ? 'amber' : 'red'}" style="font-size:10px;padding:2px 7px">Risk ${o.risk.score}</span>
-        </div>
-        <div class="snap-title">${optTitles[opt]}</div>
-        <div class="snap-row"><span class="snap-lbl">Cash Received today</span><span class="snap-val">${inr(o.cashToday)}</span></div>
-        <div class="snap-row"><span class="snap-lbl">Funds Required Today</span><span class="snap-val">${inr(o.fundsReq)}</span></div>
-        <div class="snap-row"><span class="snap-lbl">Value remaining @US$${c.f.toFixed(1)}</span><span class="snap-val">${inr(valRemFMV)}<span style="font-size:10px;font-weight:500;color:var(--muted)">${remNote}</span></span></div>
-        <div class="snap-row"><span class="snap-lbl">Wealth @$${Math.round(lastMs.price)}</span><span class="snap-val" style="color:var(--blue)">${crore(wFinal)}</span></div>
-      </div>
-    `;
-  }).join('');
-  document.querySelectorAll('[data-snap-opt]').forEach(el => {
-    el.addEventListener('click', () => {
-      const opt = el.dataset.snapOpt;
-      document.querySelector(`input[name=pick][value="${opt}"]`).checked = true;
-      render(false);
-    });
-  });
+  // Update KPIs
+  $('kCash').textContent = inr(c.buyNetINR);
+  $('kFull').textContent = inr(c.fundsReq3INR);
+  $('kIntrinsic').textContent = inr(c.intrinsic1INR);
+  $('kRemain').textContent = `${Math.round(c.r).toLocaleString('en-IN')} unexercised options (paper value)`;
+  $('kSelected').textContent = 'Option ' + sel;
 
   // Populate Milestone Dropdown for Opportunity Cost
   const oppSel = $('oppMilestoneSelect');
@@ -992,6 +994,9 @@ function render(rebuildTimeline = false){
     const wMid = o.wealthSeries[Math.min(2, lastMsIdx)];
     const wEnd = o.wealthSeries[lastMsIdx];
 
+    // ROI calculations
+    const baseLiquid = c.buyNetINR; // Baseline liquidatable cash today if you take Option 1
+    const gainEnd = wEnd - baseLiquid;
     const roiCash = o.fundsReq > 0 ? ((wEnd - (o.cashToday + o.fundsReq)) / o.fundsReq * 100).toFixed(0) + '%' : '∞ (₹0 fresh cash)';
 
     $('mBox' + opt).innerHTML = `
@@ -1008,6 +1013,7 @@ function render(rebuildTimeline = false){
     rPill.className = 'pill ' + (o.risk.score < 38 ? 'green' : o.risk.score < 65 ? 'amber' : 'red');
   });
 
+  // Sync chart dropdown & render dual-axis chart
   $('chartOptSelect').value = String(sel);
   renderDualChart(c, sel);
 
@@ -1043,7 +1049,6 @@ function render(rebuildTimeline = false){
   $('oppCards').innerHTML = others.map(otherOpt => {
     const o2 = c.byOpt[otherOpt - 1];
     const dWealth = o2.wealthSeries[msIdx] - baseW;
-    const wealthLoss = Math.max(0, o2.wealthSeries[msIdx] - baseW);
     const dCashNow = o2.cashToday - activeObj.cashToday;
     const dFunds = o2.fundsReq - activeObj.fundsReq;
     const dRisk = o2.risk.score - activeObj.risk.score;
@@ -1052,7 +1057,6 @@ function render(rebuildTimeline = false){
       <div class="opp-card">
         <h4><span>${names[otherOpt]}</span></h4>
         <div class="opp-stat"><span>Wealth diff (${milestones[msIdx].label}):</span><span class="${dWealth>=0?'pos':'neg'}">${dWealth>=0?'+':''}${inr(dWealth)}</span></div>
-        <div class="opp-stat"><span>Loss of potential wealth vs. Opt ${otherOpt}:</span><span class="${wealthLoss>0?'neg':'pos'}">${wealthLoss>0 ? '−' + inr(wealthLoss) : '₹0 (No loss)'}</span></div>
         <div class="opp-stat"><span>Cash today diff:</span><span class="${dCashNow>=0?'pos':'neg'}">${dCashNow>=0?'+':''}${inr(dCashNow)}</span></div>
         <div class="opp-stat"><span>Extra cash required today:</span><span class="${dFunds<=0?'pos':'neg'}">${dFunds>=0?'+':''}${inr(dFunds)}</span></div>
         <div class="opp-stat"><span>Risk score shift:</span><span class="${dRisk<=0?'pos':'neg'}">${dRisk>=0?'+':''}${dRisk} pts (${o2.risk.score}/100)</span></div>
@@ -1071,6 +1075,7 @@ function render(rebuildTimeline = false){
     `Skip buyback; monitor ${v('window')}-yr expiry, layoff rules & future cashless windows`
   ];
 
+  // Pairwise "What you miss out on" summary row at chosen horizon
   const bestWealthAtHorizon = Math.max(...c.byOpt.map(o => o.wealthSeries[msIdx]));
   const missCells = c.byOpt.map(o => {
     const gapBest = bestWealthAtHorizon - o.wealthSeries[msIdx];
