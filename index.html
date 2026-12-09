@@ -249,6 +249,9 @@ summary{font-weight:750;cursor:pointer}
 .sec-h{font-size:11.5px;font-weight:800;color:var(--blue);margin:12px 0 2px;padding-bottom:3px;border-bottom:2px solid var(--blue-soft);letter-spacing:.02em}
 .snap-row.tot,.m-row.tot{font-weight:800}
 .snap-row.tot .snap-lbl,.m-row.tot .m-lbl{color:var(--ink)}
+
+small.sn{display:block;font-size:10.5px;font-weight:400;color:var(--muted);line-height:1.3;margin-top:1px}
+.snap-row.hl small.sn{color:#2e6b5c}
 </style>
 </head>
 <body>
@@ -312,7 +315,7 @@ summary{font-weight:750;cursor:pointer}
         <dt>Perquisite tax</dt><dd>Salary-slab tax on the spread, due in the year you exercise. It is paid in cash even though the shares cannot be sold yet.</dd>
         <dt>TCS</dt><dd>20% collected by your bank on money sent abroad above ₹10 lakh/year. Not a cost: you claim it back in your return, but it ties up cash until then.</dd>
         <dt>LTCG / STCG</dt><dd>Capital-gains tax on growth after exercise, on the rise above the exercise-date FMV. Long-term (over 24 months) is taxed lower.</dd>
-        <dt>Cash committed</dt><dd>Fresh cash you send today plus the buyback cash you give up versus the baseline. This is the true amount at work, so ROI divides by it.</dd>
+        <dt>Cash committed</dt><dd>Net cash outflow after the TCS refund, plus the buyback cash you give up versus the baseline. This is the true amount at work, so ROI divides by it.</dd>
         <dt>ROI / annualised</dt><dd>Extra after-tax wealth versus the baseline, divided by cash committed. Annualised spreads it over the years to the exit date.</dd>
         <dt>Risk-adjusted score</dt><dd>Projected wealth × (1 − risk score ÷ 200). A simple tie-breaker, not a forecast.</dd>
       </dl>
@@ -1396,10 +1399,47 @@ function cashRows(x, kind){
   h+=head('Taxes later (at exit)');
   h+=row(`Capital gains tax · at sale (${x.taxHorizon})`,inr(x.cgTax));
   h+=row('Perquisite tax · when rest is exercised*',inr(x.perqTaxDeferred));
+  h+=head(`Return to ${x.roiLbl}`);
+  h+=row('Net cash outflow today (after TCS refund) · reference',inr(x.netOutflow),{tot:1});
+  h+=row('+ Buyback cash given up (vs taking only the buyback)',inr(Math.max(0,x.atWork-x.netOutflow)),{sub:1});
+  h+=row('Cash at work',inr(x.atWork),{tot:1});
+  h+=row(`Net wealth at ${x.roiLbl} (after tax &amp; costs)`,crore(x.wealthEnd));
+  h+=row('Extra wealth vs buyback-only baseline',sgn(x.extra),{color:col(x.extra)});
+  h+=row('ROI = extra wealth ÷ cash at work',roiTxt(x),{hl:1});
+  return h;
+}
+function addRoi(cases, idx){
+  const after=x=>x.recv-x.funds+x.tcsTax;           // cash position today after the TCS refund
+  const base=cases.find(x=>x.key==='o1c2'), baseAfter=after(base);
+  const yrs=Math.max(milestones[idx].months,0)/12;
+  cases.forEach(x=>{
+    x.roiLbl=milestones[idx].label;
+    x.cashAfter=after(x); x.netOutflow=Math.max(0,-x.cashAfter);
+    x.atWork=Math.max(0,baseAfter-x.cashAfter);       // net outflow + buyback cash given up
+    x.wealthEnd=x.wealth[idx]; x.extra=x.wealthEnd-base.wealth[idx];
+    x.roi=x.atWork>1?x.extra/x.atWork:null;
+    x.ann=(x.roi!==null&&x.roi>-1&&yrs>0)?Math.pow(1+x.roi,1/yrs)-1:null;
+  });
+  return cases;
+}
+const roiTxt=x=>x.roi===null?'—':(x.roi*100).toFixed(0)+'%'+(x.ann===null?'':' · '+(x.ann*100).toFixed(1)+'%/yr');
+function topRows(x){
+  const row=(l,v,sn,o={})=>`<div class="snap-row ${o.hl?'hl':''}"><span class="snap-lbl">${l}${sn?`<small class="sn">${sn}</small>`:''}</span><span class="snap-val" ${o.color?`style="color:${o.color}"`:''}>${v}</span></div>`;
+  const sendTcs=x.sendAbroad+x.tcsTax, taxNet=Math.max(0,x.taxPocket-x.tcsTax);
+  const cash=x.recv-x.funds, afterRefund=cash+x.tcsTax;
+  const col=n=>n<-1?'var(--red)':n>1?'var(--teal)':'';
+  const fmt=n=>Math.abs(n)<1?'₹0':(n<0?'−':'+')+inr(Math.abs(n));
+  const recvNote=x.key==='o2c1'?'netted in US account':x.key==='o2c2'?'repatriated to India':x.recv>0?'sale proceeds':'';
+  let h=row(cash<-1?'Net cash you pay in today':'Net cash you receive today',inr(Math.abs(cash)),x.tcsTax>0?`${fmt(afterRefund)} after TCS refund`:'',{hl:1,color:col(cash)});
+  h+=row('Send to US + TCS',inr(sendTcs),x.sendAbroad+x.tcsTax>0?`${inr(x.sendAbroad)} + ${inr(x.tcsTax)} TCS`:'');
+  h+=row('Cash coming from US',inr(x.recv),recvNote);
+  h+=row('Tax payable in India, net of TCS',inr(taxNet),x.taxPocket>0?`${inr(x.taxPocket)} tax − ${inr(x.tcsTax)} TCS credit`:'');
+  h+=row('Tax later, at exit',inr(x.cgTax+x.perqTaxDeferred),x.cgTax>0?'capital gains on sale':x.perqTaxDeferred>0?'perquisite tax on exercise':'');
+  h+=row(`ROI to ${x.roiLbl}`,roiTxt(x),x.roi===null?'baseline · no extra cash at work':`on ${inr(x.atWork)} cash at work · net outflow ${inr(x.netOutflow)}`);
   return h;
 }
 function renderCaseOverview(c, sel, msIdx){
-  const cases=buildCaseStrategies(c, msIdx), active=cases.find(x=>x.key===selectedCaseKey)||cases[0];
+  const cases=addRoi(buildCaseStrategies(c, msIdx), milestones.length-1), active=cases.find(x=>x.key===selectedCaseKey)||cases[0];
   selectedCaseKey=active.key;
   const last=milestones.length-1, lastM=milestones[last];
   const val=(x,i)=>x.wealth[i]||0;
@@ -1408,10 +1448,9 @@ function renderCaseOverview(c, sel, msIdx){
     return `<article class="card kpi ${['','k2','k3','k4'][Math.min(3,x.opt-1)]} ${isActive?'active-kpi':''}" data-case-pick="${x.key}" tabindex="0" role="button" aria-label="Select ${x.meta.label}">
       <div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow">${x.meta.label}</span><span class="pill ${x.risk<38?'green':x.risk<65?'amber':'red'}" style="font-size:10px">Risk ${x.risk}/100</span></div>
       <div class="snap-title">${x.meta.title}</div>
-      ${cashRows(x,'snap')}
+      ${topRows(x)}
       <div class="snap-row"><span class="snap-lbl">Options / shares retained</span><span class="snap-val">${Math.round(x.remaining||x.owned).toLocaleString('en-IN')} ${x.remaining?'options':'shares'}</span></div>
       <div class="snap-row"><span class="snap-lbl">Projected net wealth · ${lastM.label}</span><span class="snap-val" style="color:var(--blue)">${crore(end)}</span></div>
-      <div class="snap-row"><span class="snap-lbl">Risk exposure</span><span class="snap-val">${x.riskLabel}</span></div>
     </article>`;
   }).join('');
   $('strategyCards').innerHTML=cases.map(x=>{
@@ -1430,7 +1469,7 @@ function renderCaseOverview(c, sel, msIdx){
   const bestAt= Math.max(...cases.map(x=>val(x,msIdx)));
   const lastIdx=milestones.length-1;
   const oppLoss=cases.map(x=>{const gap=bestAt-val(x,msIdx);return gap<=1?'Best / tied outcome':`−${inr(gap)} vs best`;});
-  const roi=cases.map(x=>x.funds>0?`${(((val(x,lastIdx)-x.cash-x.funds)/x.funds)*100).toFixed(0)}%<span class="tip">On fresh cash</span>`:'N/A · no fresh cash');
+  const roi=cases.map(x=>roiTxt(x));
   let matrix=row('Net cash received today','Net proceeds available after current buyback and modelled tax',cases.map(x=>inr(x.cash)))+
     row('Funds required today','Fresh funding including modelled strike, tax, TCS and route friction',cases.map(x=>inr(x.funds)))+
     row('↳ of which sent abroad','Exercise cost remitted outside India',cases.map(x=>inr(x.sendAbroad)))+
@@ -1442,7 +1481,9 @@ function renderCaseOverview(c, sel, msIdx){
     row('Action required','Core execution step',cases.map(x=>`<span style="white-space:normal;display:inline-block;max-width:210px;text-align:right;font-size:11px">${x.action}</span>`))+
     row(`Opportunity loss vs best · ${milestones[msIdx].label}`,'Difference from highest modelled wealth at selected horizon',oppLoss)+
     milestones.map((m,i)=>row(`Projected net wealth · ${m.label} ($${m.price.toFixed(2)})`,`Net wealth after modelled taxes at ${m.months} months`,cases.map(x=>inr(val(x,i))))).join('')+
-    row(`ROI on fresh cash · ${lastM.label}`,'Illustrative return relative to case-specific fresh cash outlay',roi)+
+    row('Net cash outflow today (after TCS refund)','Reference: your own money out today, net of the refundable TCS',cases.map(x=>inr(x.netOutflow)))+
+    row('Cash at work vs baseline','Net cash outflow plus buyback cash given up compared with taking only the buyback',cases.map(x=>inr(x.atWork)))+
+    row(`ROI to ${lastM.label}`,'Extra wealth over the buyback-only baseline ÷ cash at work',roi)+
     row('Risk score','Liquidity, employment window, capital and execution exposure',cases.map(x=>`<b>${x.risk}/100</b> (${x.riskLabel})`));
   $('compareRows').innerHTML=matrix;
   // Pairwise comparison: selected case against each of the other five.
@@ -1521,13 +1562,11 @@ function renderRecommendation(c){
   hs.innerHTML=milestones.map((m,i)=>`<option value="${i}">${m.label} ($${m.price.toFixed(2)})</option>`).join('');
   hs.value=String(Math.min(prev,milestones.length-1));
   const mi=Number(hs.value), ms=milestones[mi], fx=c.fx;
-  const cases=buildCaseStrategies(c,mi), base=cases.find(x=>x.key==='o1c2');
+  const cases=addRoi(buildCaseStrategies(c,mi),mi), base=cases.find(x=>x.key==='o1c2');
   const yrs=Math.max(ms.months,0)/12, commitCap=v('commit');
   const rows=cases.map(d=>{
     const wealth=d.wealth[mi], gain=wealth-base.wealth[mi];
-    const forgone=Math.max(0,base.cash-d.cash), committed=d.funds-(d.key==='o2c2'?d.recv:0)+forgone;
-    const roi=committed>0?gain/committed:null;
-    const ann=(roi!==null&&roi>-1&&yrs>0)?Math.pow(1+roi,1/yrs)-1:null;
+    const forgone=d.atWork-d.netOutflow, committed=d.atWork, roi=d.roi, ann=d.ann;
     const deferred=['o1c1','o1c2','o4'].includes(d.key);
     const taxLater=deferred?d.perqTaxDeferred:d.cgTax;
     const off=wealth-c.byOpt[d.opt-1].wealthSeries[mi];
@@ -1557,7 +1596,7 @@ function renderRecommendation(c){
     ['Fresh cash to fund today', inr(D.funds), D.funds?`Send abroad ${inr(D.sendAbroad)} · Indian tax from your pocket ${inr(D.taxPocket)} · TCS ${inr(best.tcs)} (refundable)${D.fxCost>0?` · FX/wire ${inr(D.fxCost)}`:''}.`:'No money has to leave your bank account.'],
     ['Perquisite tax due this year', inr(best.taxNow), `Paid in India on the spread at exercise. Tax on growth later: ${inr(best.taxLater)} ${['o1c1','o1c2','o4'].includes(D.key)?'(perquisite tax when you exercise the rest)':'(capital gains at sale)'}.`],
     ['Projected wealth at '+ms.label, crore(best.wealth), `Versus ${crore(base.wealth[mi])} for the baseline. Gain: ${sg(best.gain)}.`],
-    ['ROI incl. all cash out', best.roi===null?'—':(best.roi*100).toFixed(0)+'%', `On ${inr(best.committed)} committed (fresh cash plus buyback cash given up). ${annTxt}. If the price halves to $${(c.f*0.5).toFixed(2)}, you end ${sg(best.flat-baseFlat)} versus the baseline.`]
+    ['ROI incl. all cash out', best.roi===null?'—':(best.roi*100).toFixed(0)+'%', `On ${inr(best.committed)} committed (net cash outflow after TCS refund plus buyback cash given up). ${annTxt}. If the price halves to $${(c.f*0.5).toFixed(2)}, you end ${sg(best.flat-baseFlat)} versus the baseline.`]
   ].map(k=>`<div class="rec-kpi"><div class="l">${k[0]}</div><div class="n">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('');
 
   const others=rows.filter(r=>r.d.key!==D.key);
@@ -1584,7 +1623,7 @@ function renderRecommendation(c){
     const isBest=r.d.key===D.key;
     return `<tr class="${isBest?'pick':''}"><td><b>${r.d.meta.label}</b>${isBest?'<span class="pill">Recommended</span>':''}${r.fundable?'':'<span class="pill warn">Over cash limit</span>'}</td><td>${inr(r.d.funds)}</td><td>${inr(r.d.cash)}</td><td>${inr(r.taxNow)}</td><td>${inr(r.taxLater)}</td><td>${crore(r.wealth)}</td><td class="${r.gain<0?'neg':'pos'}">${sg(r.gain)}</td><td>${inr(r.committed)}</td><td>${r.roi===null?'—':(r.roi*100).toFixed(0)+'% ('+(r.ann===null?'n/a':(r.ann*100).toFixed(1)+'%/yr')+')'}</td><td class="${r.flat<0?'neg':''}">${sg(r.flat)}</td><td class="${r.wealth-best.wealth<0?'neg':'pos'}">${sg(r.wealth-best.wealth)}</td><td>${r.d.risk}/100</td></tr>`;
   }).join('')+'</tbody>';
-  $('recMethod').innerHTML=`<b>How this is worked out.</b> Wealth is what you hold at ${ms.label} after strike, perquisite tax and capital-gains tax; TCS is excluded because you reclaim it. Cash committed = fresh cash today + buyback cash given up versus the baseline. The recommendation is the case with the highest risk-adjusted score (wealth × (1 − risk ÷ 200)) among cases that need no more than your cash limit. Perquisite tax is shown at your effective marginal rate of about ${marg.toFixed(1)}% on the extra income. Prices are your assumptions, not forecasts; the stress column shows how each route fares if the price halves, because perquisite tax paid on exercise cannot be recovered while tax on options you never exercise is never due. Confirm FEMA/LRS treatment and tax with your bank and a CA before acting.`;
+  $('recMethod').innerHTML=`<b>How this is worked out.</b> Wealth is what you hold at ${ms.label} after strike, perquisite tax and capital-gains tax; TCS is excluded because you reclaim it. Cash committed (cash at work) = net cash outflow after the TCS refund + buyback cash given up versus the baseline. The recommendation is the case with the highest risk-adjusted score (wealth × (1 − risk ÷ 200)) among cases that need no more than your cash limit. Perquisite tax is shown at your effective marginal rate of about ${marg.toFixed(1)}% on the extra income. Prices are your assumptions, not forecasts; the stress column shows how each route fares if the price halves, because perquisite tax paid on exercise cannot be recovered while tax on options you never exercise is never due. Confirm FEMA/LRS treatment and tax with your bank and a CA before acting.`;
 }
 
 function render(rebuildTimeline = false){
