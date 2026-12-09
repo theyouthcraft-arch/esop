@@ -1,0 +1,1211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESOP Decision Studio | India × US</title>
+<style>
+:root{
+  --bg:#f2f5fa;
+  --surface:#ffffff;
+  --ink:#131f37;
+  --muted:#5c6a82;
+  --line:#dfe6f0;
+  --blue:#2c52d4;
+  --blue-soft:#edf2ff;
+  --teal:#0a8f74;
+  --teal-soft:#e6f7f3;
+  --purple:#6f4ec4;
+  --purple-soft:#f3efff;
+  --amber:#c88318;
+  --amber-soft:#fff5e4;
+  --red:#c93b4b;
+  --red-soft:#ffecee;
+  --shadow:0 10px 28px rgba(19,31,55,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{
+  background:linear-gradient(125deg,#0f1a3c 0%,#213c82 65%,#2c52d4 100%);
+  color:#fff;
+  padding:28px max(20px,calc((100vw - 1340px)/2));
+}
+.header-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.85;font-weight:800}
+.tag{border:1px solid rgba(255,255,255,.35);border-radius:99px;padding:4px 12px;font-size:11px;font-weight:600}
+h1{font-size:clamp(26px,3.6vw,40px);line-height:1.1;letter-spacing:-.035em;margin:14px 0 8px}
+.sub{color:#dbe5ff;max-width:820px;margin:0;font-size:14.5px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+nav a{color:#eef2ff;text-decoration:none;background:rgba(255,255,255,.12);padding:7px 12px;border-radius:8px;font-size:12px;font-weight:600;transition:background .15s}
+nav a:hover{background:rgba(255,255,255,.22)}
+.header-actions{display:flex;gap:8px;margin-left:auto}
+.btn{border:0;border-radius:9px;padding:8px 14px;background:var(--blue);color:#fff;font-weight:700;font-size:12px;cursor:pointer;transition:opacity .15s}
+.btn:hover{opacity:.9}
+.btn.alt{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.btn.light{background:var(--blue-soft);color:var(--blue)}
+
+main{max-width:1340px;margin:22px auto;padding:0 20px 60px}
+.notice{background:#fff9eb;border:1px solid #eedaa8;border-radius:12px;padding:12px 16px;color:#6d4b0b;font-size:13px;margin-bottom:18px;display:flex;gap:10px;align-items:flex-start}
+.section{margin:28px 0 14px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px}
+.section h2{margin:0;font-size:21px;letter-spacing:-.025em}
+.section p{margin:2px 0 0;color:var(--muted);font-size:13px}
+h2{font-size:16.5px;margin:0 0 6px;letter-spacing:-.015em}
+h3{font-size:14px;margin:12px 0 6px}
+
+.grid{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,1fr)}
+.four{grid-template-columns:repeat(4,1fr)}
+.cols{grid-template-columns:1fr 1fr}
+.main-side{grid-template-columns:minmax(0,1fr) 360px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.kpi{padding:14px 16px;border-top:4px solid var(--blue);cursor:pointer;transition:box-shadow .15s,transform .15s}
+.kpi:hover{transform:translateY(-1px)}
+.kpi.k2{border-top-color:var(--teal)}
+.kpi.k3{border-top-color:var(--purple)}
+.kpi.k4{border-top-color:var(--amber)}
+.kpi.active-kpi{box-shadow:0 0 0 2px var(--blue),var(--shadow)}
+.kpi.k2.active-kpi{box-shadow:0 0 0 2px var(--teal),var(--shadow)}
+.kpi.k3.active-kpi{box-shadow:0 0 0 2px var(--purple),var(--shadow)}
+.kpi.k4.active-kpi{box-shadow:0 0 0 2px var(--amber),var(--shadow)}
+.snap-title{font-size:13.5px;font-weight:800;color:var(--ink);margin:3px 0 8px}
+.snap-row{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;padding:3.5px 0;border-bottom:1px dashed #e3e9f3;gap:6px}
+.snap-row:last-child{border-bottom:0}
+.snap-lbl{color:var(--muted);font-weight:600}
+.snap-val{font-weight:800;color:var(--ink);text-align:right}
+.eyebrow{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.value{font-size:clamp(20px,2.2vw,27px);font-weight:850;letter-spacing:-.035em;margin:5px 0}
+.muted,.note{color:var(--muted)}
+.small,.note{font-size:12px}
+
+/* Strategy Explainer Cards at Top */
+.strat-card{border-top:4px solid var(--blue);display:flex;flex-direction:column;justify-content:space-between;position:relative;transition:transform .15s,box-shadow .15s}
+.strat-card.s2{border-top-color:var(--teal)}
+.strat-card.s3{border-top-color:var(--purple)}
+.strat-card.s4{border-top-color:var(--amber)}
+.strat-card.active-card{box-shadow:0 0 0 2px var(--blue),var(--shadow)}
+.strat-card.s2.active-card{box-shadow:0 0 0 2px var(--teal),var(--shadow)}
+.strat-card.s3.active-card{box-shadow:0 0 0 2px var(--purple),var(--shadow)}
+.strat-card.s4.active-card{box-shadow:0 0 0 2px var(--amber),var(--shadow)}
+
+.strat-desc{font-size:12.5px;color:#34425a;margin:6px 0 10px;line-height:1.45}
+.strat-bullets{margin:0 0 12px;padding-left:16px;font-size:12px;color:#34425a}
+.strat-bullets li{margin-bottom:4px}
+.strat-bullets b{color:var(--ink)}
+
+.metric-box{background:#f7f9fc;border:1px solid #e6ecf5;border-radius:11px;padding:10px 12px;margin-top:auto}
+.m-row{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;border-bottom:1px dashed #e1e8f2;font-size:12px;gap:8px}
+.m-row:last-child{border-bottom:0}
+.m-lbl{color:var(--muted);font-weight:600}
+.m-val{font-weight:800;text-align:right;color:var(--ink)}
+.m-sub{display:block;font-size:10.5px;font-weight:500;color:var(--muted)}
+.pill{display:inline-block;border-radius:99px;padding:3px 9px;background:var(--blue-soft);color:var(--blue);font-size:11px;font-weight:800}
+.pill.green{background:var(--teal-soft);color:var(--teal)}
+.pill.amber{background:var(--amber-soft);color:var(--amber)}
+.pill.red{background:var(--red-soft);color:var(--red)}
+.pill.purple{background:var(--purple-soft);color:var(--purple)}
+
+.card-select{margin-top:12px;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.toggle{font-size:12px;font-weight:700;display:flex;gap:7px;align-items:center;cursor:pointer;color:var(--ink)}
+
+/* Inputs & Price Timeline */
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field label{display:block;font-size:11.5px;font-weight:700;color:#4a5870;margin-bottom:4px}
+.field input,.field select{width:100%;padding:8px 10px;border:1px solid #cfd8e6;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:13px}
+.field input:focus,.field select:focus{outline:3px solid rgba(44,82,212,.15);border-color:var(--blue)}
+.timeline-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin-top:10px}
+.t-node{background:#f8faff;border:1px solid #dce5f4;border-radius:11px;padding:10px;position:relative}
+.t-node-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:4px}
+.t-node input.t-label{font-size:11.5px;font-weight:800;color:var(--blue);border:1px solid transparent;background:transparent;padding:2px 4px;width:95px;border-radius:5px}
+.t-node input.t-label:focus,.t-node input.t-label:hover{background:#fff;border-color:#cfd8e6}
+.t-node input.t-price{font-size:15px;font-weight:800;padding:6px 8px;width:100%;border:1px solid #cfd8e6;border-radius:7px;background:#fff}
+.t-del{background:none;border:0;color:#94a3b8;cursor:pointer;font-size:14px;line-height:1;padding:2px 4px}
+.t-del:hover{color:var(--red)}
+
+/* Tables */
+.tablewrap{overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:720px;font-size:12.5px}
+td,th{padding:10px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+td:first-child,th:first-child{text-align:left;white-space:normal;min-width:190px}
+th{background:#f6f9fe;color:#5c6a82;font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+tr.highlight-col td.active-td, th.active-th{background:#f0f5ff}
+.tip{display:block;font-size:11px;color:var(--muted);font-weight:400}
+
+/* Dual Axis Chart & Bar Charts */
+.chart-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+.chart-controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chart-controls select{padding:7px 11px;border:1px solid #cfd8e6;border-radius:8px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);background:#f8faff}
+.svg-wrap{width:100%;overflow-x:auto}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;margin-top:8px;color:#34425a}
+.leg-item{display:flex;align-items:center;gap:6px;font-weight:600}
+.leg-swatch{width:14px;height:14px;border-radius:4px;display:inline-block}
+.leg-line{width:18px;height:3px;border-radius:2px;display:inline-block;position:relative}
+.leg-line::after{content:'';position:absolute;width:8px;height:8px;border-radius:50%;background:inherit;top:-2.5px;left:5px}
+
+/* Sticky Risk Side Pane */
+.side-pane{position:sticky;top:16px}
+.meter{height:14px;border-radius:99px;background:linear-gradient(90deg,#129e7a 0 33%,#e2a93b 33% 66%,#d34353 66%);position:relative;margin:16px 0 8px}
+.needle{position:absolute;left:0;top:-6px;width:5px;height:26px;background:#131f37;border:2px solid #fff;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:left .25s ease}
+.riskhead{display:flex;justify-content:space-between;align-items:center}
+.risknum{font-size:28px;font-weight:850;letter-spacing:-.03em}
+.risklist{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.riskitem{background:#f6f8fc;border:1px solid #e6ecf5;border-radius:10px;padding:9px 11px;font-size:11.5px}
+.riskitem b{display:block;font-size:12px;margin-bottom:2px;color:var(--ink)}
+
+/* Pairwise Opportunity Cost Cards */
+.opp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px}
+.opp-card{background:#f8faff;border:1px solid #dce5f4;border-radius:12px;padding:14px}
+.opp-card h4{margin:0 0 6px;font-size:13.5px;color:var(--ink);display:flex;justify-content:space-between;align-items:center}
+.opp-stat{display:flex;justify-content:space-between;font-size:12px;padding:4px 0;border-bottom:1px dashed #dce5f4}
+.opp-stat:last-of-type{border-bottom:0}
+.pos{color:var(--teal);font-weight:800}
+.neg{color:var(--red);font-weight:800}
+
+.scenario{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+details{padding:10px 0;border-top:1px solid var(--line)}
+summary{font-weight:750;cursor:pointer}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{font-size:11.5px;background:#f0f4fc;padding:7px 11px;border-radius:8px;text-decoration:none;color:#284bb5;font-weight:600}
+
+@media(max-width:1120px){
+  .four{grid-template-columns:repeat(2,1fr)}
+  .main-side{grid-template-columns:1fr}
+  .side-pane{position:static}
+}
+@media(max-width:780px){
+  .kpis,.cols,.opp-grid,.scenario{grid-template-columns:1fr}
+}
+@media(max-width:540px){
+  .four{grid-template-columns:1fr}
+  .fields{grid-template-columns:1fr}
+  main{padding:0 12px 40px}
+}
+@media print{
+  header{padding:18px}
+  nav,.header-actions,.btn{display:none}
+  .card{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <span class="brand">ESOP Decision Studio</span>
+    <span class="tag">India Resident · US Company Equity</span>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px">
+    <div>
+      <h1>Make your ESOP decision with your numbers.</h1>
+      <p class="sub">Compare partial buyback, cashless reinvestment, full LRS exercise, and holding unexercised options across multi-year price trajectories—complete with Indian perquisite tax, capital gains, TCS, opportunity cost, and employment risk.</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn alt" id="reset" type="button">Reset Defaults</button>
+      <button class="btn" id="download" type="button">Export CSV</button>
+    </div>
+  </div>
+  <nav>
+    <a href="#strategies">01 · Four Strategies</a>
+    <a href="#inputs">02 · Assumptions & Price Trajectory</a>
+    <a href="#analytics">03 · Investment vs. Returns & Risk Pane</a>
+    <a href="#matrix">04 · Full Comparison & Opportunity Cost</a>
+    <a href="#tax">05 · Tax & Life Events</a>
+    <a href="#sources">06 · Sources</a>
+  </nav>
+</header>
+
+<main>
+  <div class="notice">
+    <b>Planning tool, not tax or legal advice:</b> All inputs and price trajectories are editable. Figures are educational estimates and do not verify your grant agreement, 409A/merchant banker valuation, cashless settlement mechanics, or FEMA/LRS eligibility.
+  </div>
+
+  <!-- Top Snapshot: Options 1, 2, 3, 4 Sequentially -->
+  <div class="grid kpis" id="topSnapshotGrid"></div>
+
+  <!-- SECTION 01: FOUR STRATEGY EXPLANATORY CARDS -->
+  <div class="section" id="strategies">
+    <div>
+      <h2>01 · Strategy Guide & Live Snapshot</h2>
+      <p>Review the four paths below. Click any card to sync the Risk Meter, Investment-vs-Returns Chart, and Pairwise Opportunity-Cost Comparison.</p>
+    </div>
+  </div>
+
+  <div class="grid four" id="strategyCards">
+    <!-- Option 1 -->
+    <div class="card strat-card active-card" data-opt="1">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="eyebrow">Option 1</span>
+          <span class="pill green">Liquidity Now</span>
+        </div>
+        <h2 style="margin-top:6px">Partial Cashless Exercise & Hold Unexercised</h2>
+        <p class="strat-desc">Tender <span class="lbl-pct">35%</span> of exercisable shares into the current <span class="lbl-buyprice">$10.20</span> buyback and repatriate net proceeds to India. Retain the remaining <span class="lbl-rem-pct">65%</span> as unexercised options to exercise later within the <span class="lbl-win">3</span>-year window.</p>
+        <ul class="strat-bullets">
+          <li><b>Benefit:</b> Receive liquidity now without funding the entire exercise.</li>
+          <li><b>Future opportunity:</b> Participate in a subsequent buyback or IPO.</li>
+          <li><b>Action required:</b> Monitor option expiry, employment status & future exercise facilities.</li>
+          <li><b>Main risk:</b> If employment ends, the exercise window may shorten significantly.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="metric-box" id="mBox1"></div>
+        <div class="card-select">
+          <label class="toggle"><input type="radio" name="pick" value="1" checked> Inspect Option 1</label>
+          <span class="pill" id="rPill1">Risk: —</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Option 2 -->
+    <div class="card strat-card s2" data-opt="2">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="eyebrow">Option 2</span>
+          <span class="pill amber">Reinvest Proceeds</span>
+        </div>
+        <h2 style="margin-top:6px">Cashless Exercise & Reinvest</h2>
+        <p class="strat-desc">Tender <span class="lbl-pct">35%</span> into the <span class="lbl-buyprice">$10.20</span> buyback and apply net proceeds toward exercising the remaining <span class="lbl-rem-pct">65%</span>, including the associated Indian perquisite tax.</p>
+        <ul class="strat-bullets">
+          <li><b>Benefit:</b> Convert the remaining options into actual owned shares.</li>
+          <li><b>Future opportunity:</b> Participate in full future share-price appreciation.</li>
+          <li><b>Action required:</b> Arrange any shortfall in exercise funds, tax & LRS TCS.</li>
+          <li><b>Main risk:</b> Higher tax and cash commitment, with private-company illiquidity risk.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="metric-box" id="mBox2"></div>
+        <div class="card-select">
+          <label class="toggle"><input type="radio" name="pick" value="2"> Inspect Option 2</label>
+          <span class="pill" id="rPill2">Risk: —</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Option 3 -->
+    <div class="card strat-card s3" data-opt="3">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="eyebrow">Option 3</span>
+          <span class="pill red">Max Upfront Outlay</span>
+        </div>
+        <h2 style="margin-top:6px">Full Out-of-Pocket Exercise & Hold</h2>
+        <p class="strat-desc">Remit funds from India under LRS, exercise 100% of the <span class="lbl-shares">18,321</span> options, and skip the current buyback. Hold all shares for a potential IPO or secondary sale.</p>
+        <ul class="strat-bullets">
+          <li><b>Benefit:</b> Maximum participation in future appreciation across 100% of shares.</li>
+          <li><b>Future opportunity:</b> Full ownership of all exercisable shares from day one.</li>
+          <li><b>Action required:</b> Arrange full strike price, perquisite tax & applicable TCS.</li>
+          <li><b>Main risk:</b> Highest upfront funding, tax exposure & private illiquidity.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="metric-box" id="mBox3"></div>
+        <div class="card-select">
+          <label class="toggle"><input type="radio" name="pick" value="3"> Inspect Option 3</label>
+          <span class="pill" id="rPill3">Risk: —</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Option 4 -->
+    <div class="card strat-card s4" data-opt="4">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="eyebrow">Option 4</span>
+          <span class="pill purple">Zero Outlay Now</span>
+        </div>
+        <h2 style="margin-top:6px">Do Nothing Now & Preserve All Options</h2>
+        <p class="strat-desc">Skip the current buyback and keep 100% of exercisable options unexercised, preserving the ability to exercise later for a future buyback, IPO, or secondary transaction.</p>
+        <ul class="strat-bullets">
+          <li><b>Benefit:</b> No immediate exercise funding or exercise-related perquisite tax.</li>
+          <li><b>Future opportunity:</b> Retain exposure to all <span class="lbl-shares">18,321</span> options.</li>
+          <li><b>Action required:</b> Monitor the <span class="lbl-win">3</span>-year expiry deadline, termination clauses & future cashless rules.</li>
+          <li><b>Main risk:</b> Layoff or resignation can sharply shorten exercise time; future buybacks aren't guaranteed.</li>
+        </ul>
+      </div>
+      <div>
+        <div class="metric-box" id="mBox4"></div>
+        <div class="card-select">
+          <label class="toggle"><input type="radio" name="pick" value="4"> Inspect Option 4</label>
+          <span class="pill" id="rPill4">Risk: —</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION 02: EDITABLE ASSUMPTIONS & PRICE TRAJECTORY -->
+  <div class="section" id="inputs">
+    <div>
+      <h2>02 · Editable Assumptions & Multi-Year Price Trajectory</h2>
+      <p>Customize your grant parameters, projected share price path across milestones (e.g., Dec 2026 to Dec 2030), and Indian tax rules.</p>
+    </div>
+  </div>
+
+  <!-- Editable Price Trajectory Strip -->
+  <div class="card" style="margin-bottom:16px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div>
+        <h2>Projected Share Price Trajectory (USD / Share)</h2>
+        <p class="small muted">Edit milestone labels or share prices below. Add milestones to model multi-year price growth across 2027, 2028, 2029, etc.</p>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="btn light" id="addMilestone" type="button">+ Add Milestone</button>
+      </div>
+    </div>
+    <div class="timeline-grid" id="timelineGrid"></div>
+    <p class="note" style="margin:10px 0 0">Note: For Options 2 & 3 (shares held after exercise today), milestones held &gt;24 months from today qualify for LTCG; earlier milestones use STCG. For Options 1 & 4 (unexercised options), future exercise-and-sale is taxed as salary perquisite at exit price.</p>
+  </div>
+
+  <div class="grid cols">
+    <section class="card">
+      <h2>ESOP Grant & Buyback Terms</h2>
+      <div class="fields">
+        <div class="field"><label>Total vested exercisable options</label><input id="shares" type="number" value="18321"></div>
+        <div class="field"><label>Exercise / strike price per share (USD)</label><input id="strike" type="number" step=".0001" value="2.5473"></div>
+        <div class="field"><label>Current FMV per share (USD)</label><input id="fmv" type="number" step=".01" value="10.20"></div>
+        <div class="field"><label>Current buyback offer (%)</label><input id="buyPct" type="number" value="35"></div>
+        <div class="field"><label>Current buyback price (USD)</label><input id="buyPrice" type="number" step=".01" value="10.20"></div>
+        <div class="field"><label>USD / INR exchange rate</label><input id="fx" type="number" step=".01" value="90"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Employment & Liquidity Risk Inputs</h2>
+      <div class="fields">
+        <div class="field"><label>Normal exercise window remaining (years)</label><input id="window" type="number" value="3"></div>
+        <div class="field"><label>Post-termination exercise period (days)</label><input id="days" type="number" value="90"></div>
+        <div class="field"><label>Cashless exercise after leaving?</label><select id="formerCash"><option value="unknown">Unknown / not confirmed</option><option value="yes">Yes, confirmed in writing</option><option value="no">No</option></select></div>
+        <div class="field"><label>Liquid cash buffer for emergency exercise (₹)</label><input id="buffer" type="number" value="1000000"></div>
+        <div class="field"><label>Estimated layoff / service-exit probability (%)</label><input id="layoff" type="number" value="15"></div>
+        <div class="field"><label>Former employees eligible for future buyback?</label><select id="formerBuy"><option value="unknown">Unknown / not confirmed</option><option value="yes">Yes, confirmed</option><option value="no">No</option></select></div>
+      </div>
+    </section>
+  </div>
+
+  <details style="margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 18px">
+    <summary style="font-size:14px;color:var(--ink)">Advanced Indian Tax & Compliance Settings (Slab, Surcharge, LRS TCS, 80-IAC)</summary>
+    <div class="grid cols" style="margin-top:14px">
+      <div class="fields">
+        <div class="field"><label>Tax regime / slab set</label><select id="regime"><option value="new">New regime · TY 2026–27</option><option value="old">Old regime · below age 60</option><option value="custom">Custom effective rate</option></select></div>
+        <div class="field"><label>Existing annual taxable income (₹)</label><input id="income" type="number" value="12000000"></div>
+        <div class="field"><label>Custom marginal rate incl. surcharge & cess (%)</label><input id="customRate" type="number" step=".1" value="35.88"></div>
+        <div class="field"><label>Health & education cess (%)</label><input id="cess" type="number" step=".1" value="4"></div>
+        <div class="field"><label>LTCG base tax rate (&gt;24m unlisted, %)</label><input id="ltcg" type="number" step=".1" value="12.5"></div>
+        <div class="field"><label>STCG marginal tax rate (%)</label><input id="stcg" type="number" step=".1" value="35.88"></div>
+        <div class="field"><label>Capital gains surcharge (%)</label><input id="cgSurcharge" type="number" step=".1" value="15"></div>
+        <div class="field"><label>LRS TCS rate (%)</label><input id="tcsRate" type="number" value="20"></div>
+        <div class="field"><label>Annual LRS TCS threshold (₹)</label><input id="threshold" type="number" value="1000000"></div>
+        <div class="field"><label>Other LRS remittances this FY (₹)</label><input id="priorLrs" type="number" value="0"></div>
+      </div>
+      <div class="fields" style="align-content:start">
+        <div class="field"><label>Remaining annual LRS limit (USD)</label><input id="lrsLimit" type="number" value="250000"></div>
+        <div class="field"><label>Merchant banker FMV report available?</label><select id="merchant"><option value="no">No / not verified</option><option value="yes">Yes, reviewed</option></select></div>
+        <div class="field"><label>Current buyback genuinely cashless?</label><select id="cashless"><option value="yes" selected>Yes, net-difference settlement</option><option value="no">No, exercise then sell</option><option value="unknown">Not confirmed</option></select></div>
+        <div class="field"><label>Indian Section 80-IAC start-up deferral</label><select id="startup"><option value="no">Not confirmed · assume no deferral</option><option value="yes">Confirmed by Indian tax counsel</option></select></div>
+      </div>
+    </div>
+  </details>
+
+  <!-- SECTION 03: DUAL-AXIS CHART + STICKY SIDE PANE RISK METER -->
+  <div class="section" id="analytics">
+    <div>
+      <h2>03 · Investment Required vs. Projected Returns & Risk Assessment</h2>
+      <p>Select an option from the dropdown to inspect upfront capital outlay (left axis) against post-tax wealth trajectory (right axis), alongside the live Risk Meter.</p>
+    </div>
+  </div>
+
+  <div class="grid main-side">
+    <!-- Left Column: Dual-Axis Chart & Opportunity Cost -->
+    <div style="display:grid;gap:16px">
+      <section class="card">
+        <div class="chart-header">
+          <div>
+            <h2>Investment Required vs. Post-Tax Returns Across Timeline</h2>
+            <p class="small muted">Bars show upfront cash required today (Left Axis); Line shows cumulative post-tax wealth at each milestone (Right Axis).</p>
+          </div>
+          <div class="chart-controls">
+            <label for="chartOptSelect" class="small" style="font-weight:700">Strategy:</label>
+            <select id="chartOptSelect">
+              <option value="1">Option 1 · Partial Cashless & Hold (35% / 65%)</option>
+              <option value="2">Option 2 · Cashless & Reinvest (35% / 65%)</option>
+              <option value="3">Option 3 · Full Out-of-Pocket Exercise (100%)</option>
+              <option value="4">Option 4 · Do Nothing & Preserve All (100%)</option>
+            </select>
+          </div>
+        </div>
+        <div class="svg-wrap" id="dualChartContainer"></div>
+        <div class="legend">
+          <div class="leg-item"><span class="leg-swatch" style="background:#d97706"></span>Upfront Cash Required Today (Left Axis)</div>
+          <div class="leg-item"><span class="leg-swatch" style="background:#0a8f74"></span>Immediate Net Cash Received Today (Left Axis)</div>
+          <div class="leg-item"><span class="leg-line" style="background:#2c52d4"></span>Projected Post-Tax Net Wealth (Right Axis)</div>
+        </div>
+        <p class="note" id="chartCaption" style="margin-top:10px"></p>
+      </section>
+
+      <!-- Pairwise Opportunity-Cost Comparison -->
+      <section class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div>
+            <h2>Pairwise Opportunity-Cost Comparison vs. <span id="oppBaseTitle">Option 1</span></h2>
+            <p class="small muted">What additional wealth, immediate liquidity, upfront cash, or risk the other three strategies entail relative to your selected option.</p>
+          </div>
+          <div class="chart-controls">
+            <label for="oppMilestoneSelect" class="small" style="font-weight:700">Exit Horizon:</label>
+            <select id="oppMilestoneSelect"></select>
+          </div>
+        </div>
+        <div class="opp-grid" id="oppCards"></div>
+      </section>
+    </div>
+
+    <!-- Right Side Pane: Sticky Risk Meter -->
+    <aside class="card side-pane" id="riskPane">
+      <div class="riskhead">
+        <div>
+          <div class="eyebrow">Selected Strategy Risk</div>
+          <h2 id="riskTitle" style="margin-top:2px">Option 1</h2>
+        </div>
+        <div class="risknum" id="riskNum">—</div>
+      </div>
+      <div class="meter"><div class="needle" id="needle"></div></div>
+      <div class="riskhead small muted"><span>0 · Lower</span><span>50 · Moderate</span><span>100 · High</span></div>
+      <h3 id="riskLabel" style="margin-top:10px"></h3>
+      <p class="note" id="riskText" style="margin-top:4px"></p>
+
+      <div style="margin-top:12px;padding:10px;background:#f0f5ff;border-radius:10px;border:1px solid #d6e2ff">
+        <div class="eyebrow" style="color:var(--blue)">Paper Value vs. Cash Reality</div>
+        <div style="font-size:12px;margin-top:4px">
+          <b>Unexercised Intrinsic Value:</b> <span id="paneIntrinsic">—</span><br>
+          <span class="muted" id="paneIntrinsicNote"></span>
+        </div>
+      </div>
+
+      <h3 style="margin-top:14px">Key Risk Drivers</h3>
+      <div id="riskFactors" class="risklist"></div>
+
+      <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+        <div class="eyebrow">Emergency Termination Exposure</div>
+        <div style="font-size:12px;margin-top:5px" id="paneTermination"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- SECTION 04: FULL 4-OPTION COMPARISON MATRIX -->
+  <div class="section" id="matrix">
+    <div>
+      <h2>04 · Complete 4-Strategy Financial & Risk Matrix</h2>
+      <p>Side-by-side metrics distinguishing cash in hand, upfront funding, unexercised paper value, ROI on fresh cash vs. total wealth created, and multi-year exit outcomes.</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Comparison Metric</th>
+            <th id="th1">Option 1 · Partial Cashless</th>
+            <th id="th2">Option 2 · Cashless Reinvest</th>
+            <th id="th3">Option 3 · Full Exercise</th>
+            <th id="th4">Option 4 · Do Nothing</th>
+          </tr>
+        </thead>
+        <tbody id="compareRows"></tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:10px">
+      <b>ROI Methodology Note:</b> <i>Return on Fresh Cash Invested</i> divides net gain above current liquidatable value by fresh out-of-pocket cash required today (marked "∞ / No fresh cash" when ₹0 out-of-pocket cash is needed). <i>Wealth Multiple / Overall Wealth Created</i> measures total post-tax wealth generated relative to today's net cashable baseline. TCS is included in upfront cash outlay as a cash-flow requirement, though recoverable as an Indian tax credit.
+    </p>
+  </div>
+
+  <!-- SECTION 05: TAX COMPUTATION & LIFE EVENTS -->
+  <div class="section" id="tax">
+    <div>
+      <h2>05 · Indian Tax Breakdown & Employment Life-Event Stress Test</h2>
+      <p>Detailed perquisite tax, capital gains, LRS TCS, and post-termination exercise funding gap.</p>
+    </div>
+  </div>
+
+  <div class="grid cols">
+    <section class="card">
+      <h2>Today's Tax & LRS Cash-Flow Breakdown</h2>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Tax / Cash Item</th><th>Option 1</th><th>Option 2</th><th>Option 3</th><th>Option 4</th></tr></thead>
+          <tbody id="taxRows"></tbody>
+        </table>
+      </div>
+      <h3 style="margin-top:16px">Full-Exercise Perquisite Tax Across Slab Regimes</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Slab Schedule</th><th>Incremental Tax</th><th>Effective Rate</th></tr></thead>
+          <tbody id="slabs"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>If You Leave the Company (Termination Stress Test)</h2>
+      <p class="small muted">Funding needed to rescue unexercised options within the post-termination window if cashless exercise is unavailable.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Metric</th><th>Option 1 (65% Opts)</th><th>Option 4 (100% Opts)</th></tr></thead>
+          <tbody id="employment"></tbody>
+        </table>
+      </div>
+      <p class="note" id="employmentNote" style="margin-top:10px"></p>
+      <div class="scenario">
+        <div class="riskitem"><b>Layoff / Redundancy</b><span id="layoffText"></span></div>
+        <div class="riskitem"><b>Voluntary Resignation</b><span>Often triggers a shorter post-termination exercise period. Check whether the plan treats resignation and layoff differently.</span></div>
+        <div class="riskitem"><b>IPO / Acquisition</b><span>Options may be assumed, replaced, accelerated, cashed out, or cancelled. Review change-of-control clauses.</span></div>
+        <div class="riskitem"><b>Buyback Stops / Former Staff</b><span>If cashless exercise is unavailable after leaving, you must remit strike + perquisite tax before expiry.</span></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- SECTION 06: SOURCES -->
+  <div class="section" id="sources">
+    <div>
+      <h2>06 · Official References & Model Notes</h2>
+      <p>Primary regulatory references for Indian residents holding US equity.</p>
+    </div>
+  </div>
+  <div class="card">
+    <div class="links">
+      <a href="https://www.incometaxindia.gov.in/documents/20117/43006/Income-tax-Act-2025_2026_2026-08-25_10-41-45_a1d3cd_en.pdf" target="_blank" rel="noopener">Income-tax Act 2025</a>
+      <a href="https://www.indiabudget.gov.in/doc/memo.pdf" target="_blank" rel="noopener">Tax-year 2026–27 rates</a>
+      <a href="https://www.incometaxindia.gov.in/w/section-394-6" target="_blank" rel="noopener">Section 394 · TCS</a>
+      <a href="https://www.rbi.org.in/CommonPerson/english/Scripts/Notification.aspx?Id=1595" target="_blank" rel="noopener">RBI · LRS / ESOP remittance</a>
+      <a href="https://www.incometaxindia.gov.in/en/sale-of-shares" target="_blank" rel="noopener">Share holding periods</a>
+      <a href="https://www.incometaxindia.gov.in/en/income-from-business/profession-taxation-of-start-ups" target="_blank" rel="noopener">Eligible start-ups</a>
+    </div>
+    <p class="note" style="margin-top:12px"><b>Privacy & Scope:</b> 100% client-side single-file HTML calculator; no data leaves your browser. US federal/state withholding (if any), FX conversion spreads, brokerage fees, and DTAA foreign tax credit mechanics are excluded from this simplified model.</p>
+  </div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const baseIds=['shares','strike','fmv','buyPct','buyPrice','fx','regime','income','customRate','cess','ltcg','stcg','cgSurcharge','tcsRate','threshold','priorLrs','lrsLimit','window','days','formerCash','buffer','layoff','formerBuy','merchant','cashless','startup'];
+const v=id=>Math.max(0,Number($(id).value)||0), s=id=>$(id).value;
+const inr=n=>'₹'+Math.round(n||0).toLocaleString('en-IN');
+const usd=n=>'$'+Math.round(n||0).toLocaleString('en-US');
+const crore=n=>'₹'+(n/1e7).toFixed(2)+' Cr';
+const pct=n=>(n>=0?'+':'')+n.toFixed(1)+'%';
+
+// Editable timeline state
+let milestones = [
+  { label: 'Dec 2026', price: 10.20, months: 0 },
+  { label: 'Dec 2027', price: 14.50, months: 12 },
+  { label: 'Dec 2028', price: 20.00, months: 24 },
+  { label: 'Dec 2029', price: 25.00, months: 36 },
+  { label: 'Dec 2030', price: 30.00, months: 48 }
+];
+
+function renderTimelineInputs(){
+  const grid = $('timelineGrid');
+  grid.innerHTML = milestones.map((m, idx) => `
+    <div class="t-node">
+      <div class="t-node-head">
+        <input class="t-label" type="text" value="${m.label}" data-idx="${idx}" data-field="label" title="Edit milestone date/label">
+        ${milestones.length > 2 ? `<button class="t-del" type="button" data-del="${idx}" title="Remove milestone">×</button>` : ''}
+      </div>
+      <div style="font-size:10.5px;color:var(--muted);margin-bottom:3px">Share Price (USD)</div>
+      <input class="t-price" type="number" step="0.1" value="${m.price}" data-idx="${idx}" data-field="price">
+      <div style="font-size:10.5px;color:var(--muted);margin-top:5px;display:flex;align-items:center;gap:4px">
+        <span>Month:</span>
+        <input type="number" value="${m.months}" data-idx="${idx}" data-field="months" style="width:48px;padding:2px 4px;font-size:11px;border:1px solid #cfd8e6;border-radius:4px">
+      </div>
+    </div>
+  `).join('');
+
+  grid.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const idx = Number(e.target.dataset.idx);
+      const field = e.target.dataset.field;
+      if(field === 'label') milestones[idx].label = e.target.value;
+      else milestones[idx][field] = Math.max(0, Number(e.target.value)||0);
+      render(false);
+    });
+  });
+  grid.querySelectorAll('.t-del').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const idx = Number(e.target.dataset.del);
+      milestones.splice(idx, 1);
+      render(true);
+    });
+  });
+}
+
+$('addMilestone').addEventListener('click', () => {
+  const last = milestones[milestones.length - 1] || { label: 'Dec 2030', price: 30, months: 48 };
+  const nextYear = 2026 + Math.round((last.months + 12)/12);
+  milestones.push({
+    label: 'Dec ' + nextYear,
+    price: Math.round((last.price * 1.2) * 100) / 100,
+    months: last.months + 12
+  });
+  render(true);
+});
+
+// Indian Tax Engine
+function slab(x, reg){
+  if(reg === 'custom') return x * v('customRate') / 100;
+  let bands = reg === 'old'
+    ? [[250000,0],[500000,.05],[1000000,.2],[Infinity,.3]]
+    : [[400000,0],[800000,.05],[1200000,.1],[1600000,.15],[2000000,.2],[2400000,.25],[Infinity,.3]];
+  let p = 0, t = 0;
+  for(let [lim, r] of bands){
+    t += Math.max(0, Math.min(x, lim) - p) * r;
+    p = lim;
+    if(x <= lim) break;
+  }
+  return t;
+}
+function sur(x, reg){
+  if(reg === 'custom') return 0;
+  if(reg === 'new') return x > 2e7 ? 25 : x > 1e7 ? 15 : x > 5e6 ? 10 : 0;
+  return x > 5e7 ? 37 : x > 2e7 ? 25 : x > 1e7 ? 15 : x > 5e6 ? 10 : 0;
+}
+function tax(x, reg){
+  if(reg === 'custom') return slab(x, reg);
+  let b = slab(x, reg);
+  return (b + b * sur(x, reg) / 100) * (1 + v('cess') / 100);
+}
+function delta(p, reg = s('regime')){
+  return Math.max(0, tax(v('income') + p, reg) - tax(v('income'), reg));
+}
+function tcs(remit){
+  let before = v('priorLrs'), after = before + remit;
+  let base = Math.max(0, after - v('threshold')) - Math.max(0, before - v('threshold'));
+  return Math.max(0, base) * v('tcsRate') / 100;
+}
+
+// Risk Engine for all 4 options
+function computeRisk(opt, c){
+  let fx = c.fx;
+  let score = opt === 1 ? 26 : opt === 2 ? 44 : opt === 3 ? 62 : 48;
+  let why = [];
+
+  const days = v('days');
+  const layoff = v('layoff');
+  const fCash = s('formerCash');
+  const fBuy = s('formerBuy');
+  const unexRatio = opt === 4 ? 1.0 : opt === 1 ? (1 - v('buyPct')/100) : 0;
+
+  if(unexRatio > 0){
+    const pctLabel = Math.round(unexRatio * 100) + '%';
+    if(days <= 30){
+      score += opt === 4 ? 22 : 15;
+      why.push(['Severe termination cliff (' + days + ' days)', pctLabel + ' unexercised options expire rapidly if you leave.']);
+    } else if(days <= 90){
+      score += opt === 4 ? 15 : 10;
+      why.push(['90-day post-termination window', pctLabel + ' unexercised options must be funded quickly upon exit.']);
+    } else {
+      score += 4;
+      why.push(['Post-termination window (' + days + ' days)', 'Moderate window to exercise remaining ' + pctLabel + ' options.']);
+    }
+
+    if(fCash === 'yes'){
+      score -= 12;
+      why.push(['Former-employee cashless exercise', 'Confirmed in writing—reduces emergency cash stress.']);
+    } else if(fCash === 'no'){
+      score += opt === 4 ? 16 : 11;
+      why.push(['No former-employee cashless facility', 'Must pay strike + perquisite tax out of pocket if terminated.']);
+    } else {
+      score += opt === 4 ? 11 : 7;
+      why.push(['Former-employee cashless unconfirmed', 'Treat as an open liquidity trap until HR confirms in writing.']);
+    }
+
+    if(layoff >= 25){
+      score += opt === 4 ? 10 : 6;
+      why.push(['Elevated exit probability (' + layoff + '%)', 'Higher likelihood of triggering the shortened exercise window.']);
+    }
+
+    const remCostINR = (opt === 4 ? c.n : c.r) * c.k * fx;
+    const remTaxINR = delta((opt === 4 ? c.n : c.r) * Math.max(0, c.f - c.k) * fx);
+    if(remCostINR + remTaxINR > v('buffer')){
+      score += opt === 4 ? 10 : 7;
+      why.push(['Emergency exercise exceeds buffer', 'Rescue cost (' + inr(remCostINR + remTaxINR) + ') exceeds your liquid buffer.']);
+    }
+  } else {
+    why.push(['No option expiry clock', 'Options are already exercised into shares; immune to 90-day termination forfeiture.']);
+    const upfrontINR = opt === 2 ? c.f2 * fx : c.f3 * fx;
+    if(upfrontINR > v('buffer')){
+      score += 12;
+      why.push(['Upfront outlay exceeds cash buffer', 'Requires ' + inr(upfrontINR) + ' today vs. ' + inr(v('buffer')) + ' buffer.']);
+    }
+    if(fBuy === 'no'){
+      score += 9;
+      why.push(['Former staff excluded from buybacks', 'Owned shares remain illiquid until IPO or M&A if you leave.']);
+    } else if(fBuy === 'unknown'){
+      score += 5;
+      why.push(['Future buyback eligibility unclear', 'Private share liquidity depends on company-sponsored events.']);
+    }
+  }
+
+  if(opt === 4 && fBuy !== 'yes'){
+    score += 6;
+    why.push(['No guaranteed future buyback', 'Skipping today’s buyback leaves 100% of value dependent on a future liquidity event.']);
+  }
+  if(s('merchant') !== 'yes'){
+    score += 4;
+    why.push(['Merchant banker FMV unverified', 'Indian perquisite tax depends on statutory valuation report.']);
+  }
+
+  score = Math.max(5, Math.min(98, Math.round(score)));
+  const label = score < 38 ? 'Lower Estimated Risk' : score < 65 ? 'Moderate Estimated Risk' : 'Higher Estimated Risk';
+  const summary = {
+    1: 'Balances immediate de-risking (cash in hand today) with upside exposure, but leaves 65% of options exposed to post-termination exercise deadlines.',
+    2: 'Eliminates option-expiry risk by converting remaining options into shares, at the cost of reinvesting buyback proceeds plus additional cash/tax.',
+    3: 'Carries the highest upfront capital, tax, and private-company concentration risk; a drop in valuation impairs real out-of-pocket cash.',
+    4: 'Requires zero cash today, but carries the highest exposure to losing unexercised options if employment ends or no future buyback occurs.'
+  }[opt];
+
+  return { score, label, summary, why };
+}
+
+function calc(){
+  const n = v('shares'), k = v('strike'), f = v('fmv'), p = v('buyPct') / 100, price = v('buyPrice'), fx = v('fx');
+  const b = n * p;
+  const r = n - b;
+
+  const buySpread = Math.max(0, price - k);
+  const buyBenefitINR = b * buySpread * fx;
+  const buyTaxINR = delta(buyBenefitINR);
+  const buyNetUSD = Math.max(0, b * buySpread - buyTaxINR / fx);
+  const buyNetINR = buyNetUSD * fx;
+
+  const perqRemINR = r * Math.max(0, f - k) * fx;
+  const tRemINR = delta(perqRemINR);
+  const perqAllINR = n * Math.max(0, f - k) * fx;
+  const tAllINR = delta(perqAllINR);
+
+  const costRemUSD = r * k;
+  const costAllUSD = n * k;
+
+  const short2USD = Math.max(0, costRemUSD + tRemINR / fx - buyNetUSD);
+  const tcs2INR = tcs(short2USD * fx);
+  const fundsReq2INR = short2USD * fx + tcs2INR;
+
+  const tcs3INR = tcs(costAllUSD * fx);
+  const fundsReq3INR = costAllUSD * fx + tAllINR + tcs3INR;
+
+  const intrinsic1INR = r * Math.max(0, f - k) * fx;
+  const intrinsic4INR = n * Math.max(0, f - k) * fx;
+
+  function wealthAt(opt, ms){
+    const exit = ms.price;
+    const isLTCG = ms.months > 24;
+    const cgRate = (isLTCG ? v('ltcg') : v('stcg')) / 100;
+    const cgMult = (1 + v('cgSurcharge') / 100) * (1 + v('cess') / 100);
+
+    if(opt === 1){
+      const futSpread = Math.max(0, exit - k);
+      const futPerqINR = r * futSpread * fx;
+      const futTaxINR = delta(futPerqINR);
+      const futNetINR = Math.max(0, futPerqINR - futTaxINR);
+      return buyNetINR + futNetINR;
+    }
+    if(opt === 2){
+      const grossExitINR = r * exit * fx;
+      const capGainINR = Math.max(0, r * (exit - f) * fx);
+      const cgTaxINR = capGainINR * cgRate * cgMult;
+      return buyNetINR - (costRemUSD * fx + tRemINR) + grossExitINR - cgTaxINR;
+    }
+    if(opt === 3){
+      const grossExitINR = n * exit * fx;
+      const capGainINR = Math.max(0, n * (exit - f) * fx);
+      const cgTaxINR = capGainINR * cgRate * cgMult;
+      return -(costAllUSD * fx + tAllINR) + grossExitINR - cgTaxINR;
+    }
+    if(opt === 4){
+      const futSpread = Math.max(0, exit - k);
+      const futPerqINR = n * futSpread * fx;
+      const futTaxINR = delta(futPerqINR);
+      return Math.max(0, futPerqINR - futTaxINR);
+    }
+    return 0;
+  }
+
+  const byOpt = [1, 2, 3, 4].map(opt => {
+    const cashToday = (opt === 1) ? buyNetINR : 0;
+    const grossBuyback = (opt === 1 || opt === 2) ? buyNetINR : 0;
+    const fundsReq = opt === 1 ? 0 : opt === 2 ? fundsReq2INR : opt === 3 ? fundsReq3INR : 0;
+    const optsRemaining = opt === 1 ? r : opt === 4 ? n : 0;
+    const sharesOwned = opt === 2 ? r : opt === 3 ? n : 0;
+    const intrinsicVal = opt === 1 ? intrinsic1INR : opt === 4 ? intrinsic4INR : 0;
+    const wealthSeries = milestones.map(ms => wealthAt(opt, ms));
+    const risk = computeRisk(opt, { n, b, r, k, f, fx, f2: fundsReq2INR/fx, f3: fundsReq3INR/fx });
+    return {
+      opt, cashToday, grossBuyback, fundsReq, optsRemaining, sharesOwned, intrinsicVal, wealthSeries, risk
+    };
+  });
+
+  return {
+    n, b, r, k, f, fx, buyNetINR, buyTaxINR, tRemINR, tAllINR,
+    costRemUSD, costAllUSD, short2USD, tcs2INR, tcs3INR, fundsReq2INR, fundsReq3INR,
+    intrinsic1INR, intrinsic4INR, byOpt
+  };
+}
+
+function renderDualChart(c, selOpt){
+  const o = c.byOpt[selOpt - 1];
+  const labels = ['Today', ...milestones.map(m => m.label)];
+  const barReq = o.fundsReq;
+  const barCash = o.cashToday;
+  const maxLeft = Math.max(1e6, barReq, barCash) * 1.25;
+
+  const todayNetWealth = o.cashToday - o.fundsReq;
+  const lineVals = [todayNetWealth, ...o.wealthSeries];
+  const minRight = Math.min(0, ...lineVals);
+  const maxRight = Math.max(1e6, ...lineVals) * 1.15;
+  const spanRight = Math.max(1, maxRight - minRight);
+
+  const W = 780, H = 310, padL = 78, padR = 78, padT = 28, padB = 46;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const stepX = plotW / Math.max(1, labels.length - 1);
+
+  const yLeft = val => padT + plotH - (val / maxLeft) * plotH;
+  const yRight = val => padT + plotH - ((val - minRight) / spanRight) * plotH;
+
+  let gridLines = '';
+  for(let i = 0; i <= 4; i++){
+    const y = padT + (plotH * i / 4);
+    const lVal = maxLeft * (1 - i / 4);
+    const rVal = minRight + spanRight * (1 - i / 4);
+    gridLines += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e6ecf5" stroke-width="1"/>`;
+    gridLines += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#64718a">${crore(lVal)}</text>`;
+    gridLines += `<text x="${W - padR + 8}" y="${y + 4}" text-anchor="start" font-size="10.5" fill="#2c52d4" font-weight="600">${crore(rVal)}</text>`;
+  }
+
+  const zeroY = yLeft(0);
+  let bars = '';
+  if(barReq > 0){
+    const h = zeroY - yLeft(barReq);
+    bars += `<rect x="${padL - 22}" y="${yLeft(barReq)}" width="22" height="${h}" rx="4" fill="#d97706" opacity="0.88"/>`;
+    bars += `<text x="${padL - 11}" y="${yLeft(barReq) - 6}" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">Out: ${crore(barReq)}</text>`;
+  }
+  if(barCash > 0){
+    const h = zeroY - yLeft(barCash);
+    bars += `<rect x="${padL + 2}" y="${yLeft(barCash)}" width="22" height="${h}" rx="4" fill="#0a8f74" opacity="0.88"/>`;
+    bars += `<text x="${padL + 13}" y="${yLeft(barCash) - 6}" text-anchor="middle" font-size="10" font-weight="800" fill="#08745e">In: ${crore(barCash)}</text>`;
+  }
+  if(barReq === 0 && barCash === 0){
+    bars += `<rect x="${padL - 10}" y="${zeroY - 4}" width="20" height="4" rx="2" fill="#94a3b8"/>`;
+    bars += `<text x="${padL}" y="${zeroY - 9}" text-anchor="middle" font-size="10" font-weight="700" fill="#64718a">₹0 Today</text>`;
+  }
+
+  const pts = lineVals.map((val, i) => [padL + i * stepX, yRight(val)]);
+  const poly = pts.map(p => p.join(',')).join(' ');
+  const dots = pts.map((p, i) => {
+    const val = lineVals[i];
+    const priceTag = i === 0 ? 'Net Today' : '$' + milestones[i - 1].price.toFixed(2);
+    return `
+      <circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#2c52d4" stroke="#fff" stroke-width="2"/>
+      <text x="${p[0]}" y="${p[1] - 10}" text-anchor="middle" font-size="11" font-weight="800" fill="#131f37">${crore(val)}</text>
+      <text x="${p[0]}" y="${H - 22}" text-anchor="middle" font-size="11" font-weight="700" fill="#34425a">${labels[i]}</text>
+      <text x="${p[0]}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#64718a">${priceTag}</text>
+    `;
+  }).join('');
+
+  $('dualChartContainer').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" width="100%" style="max-height:330px;display:block">
+      ${gridLines}
+      <text x="14" y="${padT + plotH/2}" transform="rotate(-90 14,${padT + plotH/2})" text-anchor="middle" font-size="10.5" font-weight="800" fill="#64718a">Upfront Cash Flow (Left)</text>
+      <text x="${W - 12}" y="${padT + plotH/2}" transform="rotate(90 ${W - 12},${padT + plotH/2})" text-anchor="middle" font-size="10.5" font-weight="800" fill="#2c52d4">Post-Tax Wealth (Right)</text>
+      ${bars}
+      <polyline fill="none" stroke="#2c52d4" stroke-width="3" points="${poly}"/>
+      ${dots}
+    </svg>
+  `;
+
+  const captions = {
+    1: `Option 1 generates ${inr(o.cashToday)} net cash today with ₹0 out-of-pocket outlay, while scaling post-tax wealth as your remaining ${Math.round(o.optsRemaining).toLocaleString('en-IN')} options appreciate across your edited milestones.`,
+    2: `Option 2 reinvests your ${inr(c.buyNetINR)} buyback proceeds plus ${inr(o.fundsReq)} fresh cash today to own ${Math.round(o.sharesOwned).toLocaleString('en-IN')} shares outright—benefiting from LTCG treatment on milestones held >24 months.`,
+    3: `Option 3 requires ${inr(o.fundsReq)} upfront today (strike + perquisite tax + TCS) with ₹0 buyback cash, giving you 100% share ownership and maximum upside slope across future milestones.`,
+    4: `Option 4 requires ₹0 cash today and yields ₹0 immediate liquidity, keeping all ${Math.round(o.optsRemaining).toLocaleString('en-IN')} options unexercised until a future exit event.`
+  };
+  $('chartCaption').textContent = captions[selOpt];
+}
+
+function render(rebuildTimeline = false){
+  if(rebuildTimeline) renderTimelineInputs();
+  const c = calc();
+  const fx = c.fx;
+  const sel = Number(document.querySelector('input[name=pick]:checked')?.value || 1);
+
+  document.querySelectorAll('.lbl-pct').forEach(el => el.textContent = v('buyPct') + '%');
+  document.querySelectorAll('.lbl-rem-pct').forEach(el => el.textContent = Math.max(0, 100 - v('buyPct')) + '%');
+  document.querySelectorAll('.lbl-buyprice').forEach(el => el.textContent = '$' + v('buyPrice').toFixed(2));
+  document.querySelectorAll('.lbl-shares').forEach(el => el.textContent = Math.round(c.n).toLocaleString('en-IN'));
+  document.querySelectorAll('.lbl-win').forEach(el => el.textContent = v('window'));
+
+  // Update Top Snapshot (Option 1, 2, 3, 4 sequentially)
+  const lastMs = milestones[milestones.length - 1];
+  const optTitles = {
+    1: 'Partial Cashless & Hold',
+    2: 'Cashless & Reinvest',
+    3: 'Full Exercise & Hold',
+    4: 'Do Nothing & Preserve'
+  };
+  const kpiClasses = ['', 'k2', 'k3', 'k4'];
+  $('topSnapshotGrid').innerHTML = [1, 2, 3, 4].map(opt => {
+    const o = c.byOpt[opt - 1];
+    const valRemFMV = o.optsRemaining > 0
+      ? o.intrinsicVal
+      : o.sharesOwned * c.f * fx;
+    const remNote = o.optsRemaining > 0 ? ' (opts)' : ' (shares)';
+    const wFinal = o.wealthSeries[milestones.length - 1];
+    return `
+      <div class="card kpi ${kpiClasses[opt - 1]} ${opt === sel ? 'active-kpi' : ''}" data-snap-opt="${opt}">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="eyebrow">Option ${opt}</span>
+          <span class="pill ${o.risk.score < 38 ? 'green' : o.risk.score < 65 ? 'amber' : 'red'}" style="font-size:10px;padding:2px 7px">Risk ${o.risk.score}</span>
+        </div>
+        <div class="snap-title">${optTitles[opt]}</div>
+        <div class="snap-row"><span class="snap-lbl">Cash Received today</span><span class="snap-val">${inr(o.cashToday)}</span></div>
+        <div class="snap-row"><span class="snap-lbl">Funds Required Today</span><span class="snap-val">${inr(o.fundsReq)}</span></div>
+        <div class="snap-row"><span class="snap-lbl">Value remaining @US$${c.f.toFixed(1)}</span><span class="snap-val">${inr(valRemFMV)}<span style="font-size:10px;font-weight:500;color:var(--muted)">${remNote}</span></span></div>
+        <div class="snap-row"><span class="snap-lbl">Wealth @$${Math.round(lastMs.price)}</span><span class="snap-val" style="color:var(--blue)">${crore(wFinal)}</span></div>
+      </div>
+    `;
+  }).join('');
+  document.querySelectorAll('[data-snap-opt]').forEach(el => {
+    el.addEventListener('click', () => {
+      const opt = el.dataset.snapOpt;
+      document.querySelector(`input[name=pick][value="${opt}"]`).checked = true;
+      render(false);
+    });
+  });
+
+  // Populate Milestone Dropdown for Opportunity Cost
+  const oppSel = $('oppMilestoneSelect');
+  const prevMsIdx = oppSel.value !== '' ? Number(oppSel.value) : Math.min(2, milestones.length - 1);
+  oppSel.innerHTML = milestones.map((m, idx) => `<option value="${idx}">${m.label} ($${m.price.toFixed(2)})</option>`).join('');
+  oppSel.value = String(Math.min(prevMsIdx, milestones.length - 1));
+  const msIdx = Number(oppSel.value);
+  const lastMsIdx = milestones.length - 1;
+
+  // Render Strategy Cards (01)
+  document.querySelectorAll('.strat-card').forEach(card => {
+    const opt = Number(card.dataset.opt);
+    card.classList.toggle('active-card', opt === sel);
+    const o = c.byOpt[opt - 1];
+    const wMid = o.wealthSeries[Math.min(2, lastMsIdx)];
+    const wEnd = o.wealthSeries[lastMsIdx];
+
+    const roiCash = o.fundsReq > 0 ? ((wEnd - (o.cashToday + o.fundsReq)) / o.fundsReq * 100).toFixed(0) + '%' : '∞ (₹0 fresh cash)';
+
+    $('mBox' + opt).innerHTML = `
+      <div class="m-row"><span class="m-lbl">Cash received today</span><span class="m-val">${inr(o.cashToday)}</span></div>
+      <div class="m-row"><span class="m-lbl">Funds required today</span><span class="m-val">${inr(o.fundsReq)}</span></div>
+      <div class="m-row"><span class="m-lbl">Options remaining</span><span class="m-val">${Math.round(o.optsRemaining).toLocaleString('en-IN')}</span></div>
+      <div class="m-row"><span class="m-lbl">Paper option value<span class="m-sub">Intrinsic spread, not cash</span></span><span class="m-val">${inr(o.intrinsicVal)}</span></div>
+      <div class="m-row"><span class="m-lbl">Wealth @ ${milestones[Math.min(2, lastMsIdx)].label} ($${milestones[Math.min(2, lastMsIdx)].price})</span><span class="m-val">${crore(wMid)}</span></div>
+      <div class="m-row"><span class="m-lbl">Wealth @ ${milestones[lastMsIdx].label} ($${milestones[lastMsIdx].price})</span><span class="m-val">${crore(wEnd)}</span></div>
+      <div class="m-row"><span class="m-lbl">ROI on fresh cash</span><span class="m-val">${roiCash}</span></div>
+    `;
+    const rPill = $('rPill' + opt);
+    rPill.textContent = `Risk: ${o.risk.score}/100`;
+    rPill.className = 'pill ' + (o.risk.score < 38 ? 'green' : o.risk.score < 65 ? 'amber' : 'red');
+  });
+
+  $('chartOptSelect').value = String(sel);
+  renderDualChart(c, sel);
+
+  // Render Sticky Risk Side Pane
+  const activeObj = c.byOpt[sel - 1];
+  const rObj = activeObj.risk;
+  $('riskTitle').textContent = 'Option ' + sel;
+  $('riskNum').textContent = rObj.score + '/100';
+  $('needle').style.left = `calc(${rObj.score}% - 2.5px)`;
+  $('riskLabel').textContent = rObj.label;
+  $('riskText').textContent = rObj.summary;
+
+  $('paneIntrinsic').textContent = inr(activeObj.intrinsicVal);
+  $('paneIntrinsicNote').textContent = activeObj.optsRemaining > 0
+    ? `${Math.round(activeObj.optsRemaining).toLocaleString('en-IN')} unexercised options × ($${c.f.toFixed(2)} FMV − $${c.k.toFixed(4)} strike). Cannot be spent until exercised & sold.`
+    : `0 unexercised options remaining—all retained equity is converted into owned shares.`;
+
+  $('riskFactors').innerHTML = rObj.why.map(x => `<div class="riskitem"><b>${x[0]}</b>${x[1]}</div>`).join('');
+
+  const rescueOpts = sel === 4 ? c.n : sel === 1 ? c.r : 0;
+  if(rescueOpts > 0){
+    const rescueCost = rescueOpts * c.k * fx + delta(rescueOpts * Math.max(0, c.f - c.k) * fx);
+    const gap = Math.max(0, rescueCost - v('buffer'));
+    $('paneTermination').innerHTML = `If you leave and cashless exercise is unavailable, rescuing <b>${Math.round(rescueOpts).toLocaleString('en-IN')} options</b> within <b>${v('days')} days</b> requires <b>${inr(rescueCost)}</b> (Funding gap vs. buffer: <b style="color:${gap>0?'var(--red)':'var(--teal)'}">${inr(gap)}</b>).`;
+  } else {
+    $('paneTermination').innerHTML = `All retained shares are already exercised. Leaving the company triggers <b>₹0 exercise funding</b>, though private share liquidity awaits a buyback or IPO.`;
+  }
+
+  // Render Pairwise Opportunity-Cost Comparison
+  $('oppBaseTitle').textContent = 'Option ' + sel;
+  const others = [1, 2, 3, 4].filter(x => x !== sel);
+  const baseW = activeObj.wealthSeries[msIdx];
+  $('oppCards').innerHTML = others.map(otherOpt => {
+    const o2 = c.byOpt[otherOpt - 1];
+    const dWealth = o2.wealthSeries[msIdx] - baseW;
+    const wealthLoss = Math.max(0, o2.wealthSeries[msIdx] - baseW);
+    const dCashNow = o2.cashToday - activeObj.cashToday;
+    const dFunds = o2.fundsReq - activeObj.fundsReq;
+    const dRisk = o2.risk.score - activeObj.risk.score;
+    const names = { 1: 'Option 1 · Partial Cashless', 2: 'Option 2 · Cashless Reinvest', 3: 'Option 3 · Full Exercise', 4: 'Option 4 · Do Nothing' };
+    return `
+      <div class="opp-card">
+        <h4><span>${names[otherOpt]}</span></h4>
+        <div class="opp-stat"><span>Wealth diff (${milestones[msIdx].label}):</span><span class="${dWealth>=0?'pos':'neg'}">${dWealth>=0?'+':''}${inr(dWealth)}</span></div>
+        <div class="opp-stat"><span>Loss of potential wealth vs. Opt ${otherOpt}:</span><span class="${wealthLoss>0?'neg':'pos'}">${wealthLoss>0 ? '−' + inr(wealthLoss) : '₹0 (No loss)'}</span></div>
+        <div class="opp-stat"><span>Cash today diff:</span><span class="${dCashNow>=0?'pos':'neg'}">${dCashNow>=0?'+':''}${inr(dCashNow)}</span></div>
+        <div class="opp-stat"><span>Extra cash required today:</span><span class="${dFunds<=0?'pos':'neg'}">${dFunds>=0?'+':''}${inr(dFunds)}</span></div>
+        <div class="opp-stat"><span>Risk score shift:</span><span class="${dRisk<=0?'pos':'neg'}">${dRisk>=0?'+':''}${dRisk} pts (${o2.risk.score}/100)</span></div>
+      </div>
+    `;
+  }).join('');
+
+  // Highlight active column in Comparison Table
+  [1,2,3,4].forEach(i => $('th' + i).classList.toggle('active-th', i === sel));
+  const row = (label, tip, vals) => `<tr><td><b>${label}</b><span class="tip">${tip}</span></td>${vals.map((val, idx) => `<td class="${(idx+1)===sel?'active-td':''}">${val}</td>`).join('')}</tr>`;
+
+  const actionTexts = [
+    `Tender ${v('buyPct')}% in buyback; track ${v('window')}-yr expiry & termination window on ${Math.round(c.r).toLocaleString('en-IN')} options`,
+    `Tender ${v('buyPct')}%, remit ${inr(c.short2USD*fx)} shortfall + TCS under LRS to exercise ${Math.round(c.r).toLocaleString('en-IN')} shares`,
+    `Skip buyback; remit ${inr(c.costAllUSD*fx)} strike + tax + TCS under LRS for 100% shares`,
+    `Skip buyback; monitor ${v('window')}-yr expiry, layoff rules & future cashless windows`
+  ];
+
+  const bestWealthAtHorizon = Math.max(...c.byOpt.map(o => o.wealthSeries[msIdx]));
+  const missCells = c.byOpt.map(o => {
+    const gapBest = bestWealthAtHorizon - o.wealthSeries[msIdx];
+    const cashGap = c.buyNetINR - o.cashToday;
+    return gapBest === 0
+      ? `Highest wealth @ ${milestones[msIdx].label}` + (cashGap > 0 ? `<br><span class="tip">Misses ${inr(cashGap)} cash today</span>` : '')
+      : `−${inr(gapBest)} vs. max wealth` + (cashGap > 0 ? `<br><span class="tip">Misses ${inr(cashGap)} cash today</span>` : '');
+  });
+
+  const roiFreshCells = c.byOpt.map(o => {
+    const wEnd = o.wealthSeries[lastMsIdx];
+    if(o.fundsReq === 0) return `∞ (₹0 fresh cash)<br><span class="tip">Net gain: ${crore(wEnd)}</span>`;
+    const rPct = ((wEnd - o.cashToday - o.fundsReq) / o.fundsReq) * 100;
+    return `${rPct.toFixed(0)}% on fresh outlay<br><span class="tip">Net gain: ${crore(wEnd - o.fundsReq)}</span>`;
+  });
+
+  const wealthCreatedCells = c.byOpt.map(o => {
+    const wEnd = o.wealthSeries[lastMsIdx];
+    const netCreated = wEnd - o.fundsReq;
+    return `${crore(netCreated)}<br><span class="tip">${(netCreated / Math.max(1, c.buyNetINR)).toFixed(2)}× Opt 1 cash today</span>`;
+  });
+
+  let milestoneRows = milestones.map((m, idx) =>
+    row(`Projected wealth · ${m.label} ($${m.price.toFixed(2)})`, `Estimated post-tax wealth at $${m.price.toFixed(2)}/share (${m.months}m)`, c.byOpt.map(o => inr(o.wealthSeries[idx])))
+  ).join('');
+
+  $('compareRows').innerHTML =
+    row('Cash received today', 'Net money in bank after current buyback & perquisite tax', c.byOpt.map(o => inr(o.cashToday))) +
+    row('Funds required today', 'Fresh out-of-pocket exercise cost, tax & applicable LRS TCS', c.byOpt.map(o => inr(o.fundsReq))) +
+    row('Options remaining (unexercised)', 'Number of vested options still subject to expiry & employment terms', c.byOpt.map(o => Math.round(o.optsRemaining).toLocaleString('en-IN'))) +
+    row('Owned shares held today', 'Exercised shares owned outright (no expiry clock)', c.byOpt.map(o => Math.round(o.sharesOwned).toLocaleString('en-IN'))) +
+    row('Value of options retained (paper)', 'Indicative intrinsic spread at current FMV—not spendable cash', c.byOpt.map(o => inr(o.intrinsicVal))) +
+    row('Action required', 'What you must execute to realise that value', actionTexts.map(t => `<span style="white-space:normal;display:inline-block;max-width:210px;text-align:right;font-size:11.5px">${t}</span>`)) +
+    row(`What you miss out on (${milestones[msIdx].label})`, 'Gap vs. top wealth strategy & immediate liquidity trade-off', missCells) +
+    milestoneRows +
+    row(`ROI on fresh cash invested (${milestones[lastMsIdx].label})`, 'Return on incremental out-of-pocket cash committed today', roiFreshCells) +
+    row(`Overall net wealth created (${milestones[lastMsIdx].label})`, 'Total post-tax exit wealth minus upfront cash outlay', wealthCreatedCells) +
+    row('Risk score (0–100)', 'Combined liquidity, employment window & capital exposure', c.byOpt.map(o => `<b>${o.risk.score}/100</b> (${o.risk.label.split(' ')[0]})`));
+
+  // Section 05 Tax Breakdown Table
+  const trow = (label, vals) => `<tr><td>${label}</td>${vals.map(x => `<td>${x}</td>`).join('')}</tr>`;
+  $('taxRows').innerHTML =
+    trow('Shares tendered in buyback', [Math.round(c.b).toLocaleString('en-IN'), Math.round(c.b).toLocaleString('en-IN'), '0', '0']) +
+    trow('Shares exercised & held today', ['0', Math.round(c.r).toLocaleString('en-IN'), Math.round(c.n).toLocaleString('en-IN'), '0']) +
+    trow('Strike price paid today (USD)', [usd(c.b * c.k), usd(c.costRemUSD), usd(c.costAllUSD), '$0']) +
+    trow('Perquisite tax today (INR)', [inr(c.buyTaxINR), inr(c.buyTaxINR + c.tRemINR), inr(c.tAllINR), '₹0']) +
+    trow('Outward LRS remittance (INR)', ['₹0', inr(c.short2USD * fx), inr(c.costAllUSD * fx), '₹0']) +
+    trow('LRS TCS collected (credit)', ['₹0', inr(c.tcs2INR), inr(c.tcs3INR), '₹0']);
+
+  const fullPerqINR = c.n * Math.max(0, c.f - c.k) * fx;
+  $('slabs').innerHTML = [['New regime (TY 2026–27)','new'],['Old regime (<60 yrs)','old'],['Custom effective rate','custom']].map(([lbl, reg]) => {
+    const incTax = delta(fullPerqINR, reg);
+    return `<tr><td>${lbl}</td><td>${inr(incTax)}</td><td>${(incTax / Math.max(1, fullPerqINR) * 100).toFixed(1)}%</td></tr>`;
+  }).join('');
+
+  // Termination Stress Test Table (Option 1 vs Option 4)
+  const remCost1 = c.r * c.k * fx, remTax1 = delta(c.r * Math.max(0, c.f - c.k) * fx), need1 = remCost1 + remTax1;
+  const remCost4 = c.n * c.k * fx, remTax4 = delta(c.n * Math.max(0, c.f - c.k) * fx), need4 = remCost4 + remTax4;
+  $('employment').innerHTML =
+    trow('Unexercised options at risk', [Math.round(c.r).toLocaleString('en-IN'), Math.round(c.n).toLocaleString('en-IN')]) +
+    trow('Post-termination deadline', [v('days') + ' days', v('days') + ' days']) +
+    trow('Strike price to remit', [inr(remCost1), inr(remCost4)]) +
+    trow('Perquisite tax at current FMV', [inr(remTax1), inr(remTax4)]) +
+    trow('Total emergency funding', [`<b>${inr(need1)}</b>`, `<b>${inr(need4)}</b>`]) +
+    trow('Liquid cash buffer entered', [inr(v('buffer')), inr(v('buffer'))]) +
+    trow('Funding shortfall', [`<b style="color:var(--red)">${inr(Math.max(0, need1 - v('buffer')))}</b>`, `<b style="color:var(--red)">${inr(Math.max(0, need4 - v('buffer')))}</b>`]);
+
+  $('employmentNote').textContent = s('formerCash') === 'yes'
+    ? 'Cashless exercise after termination is marked confirmed—verify in writing that it applies to both layoff and voluntary resignation.'
+    : 'Without confirmed post-termination cashless exercise, Option 4 requires ' + inr(need4) + ' within ' + v('days') + ' days of leaving, versus ' + inr(need1) + ' under Option 1.';
+  $('layoffText').textContent = `At a ${v('days')}-day post-termination deadline and ${v('layoff')}% layoff/exit probability, Option 4 exposes all ${Math.round(c.n).toLocaleString('en-IN')} options while Option 1 reduces exposure to ${Math.round(c.r).toLocaleString('en-IN')} options.`;
+}
+
+// Event Listeners
+baseIds.forEach(id => $(id).addEventListener('input', () => render(false)));
+document.querySelectorAll('input[name=pick]').forEach(radio => {
+  radio.addEventListener('change', () => render(false));
+});
+document.querySelectorAll('.strat-card').forEach(card => {
+  card.addEventListener('click', e => {
+    if(e.target.tagName === 'INPUT') return;
+    const opt = card.dataset.opt;
+    document.querySelector(`input[name=pick][value="${opt}"]`).checked = true;
+    render(false);
+  });
+});
+$('chartOptSelect').addEventListener('change', e => {
+  const opt = e.target.value;
+  document.querySelector(`input[name=pick][value="${opt}"]`).checked = true;
+  render(false);
+});
+$('oppMilestoneSelect').addEventListener('change', () => render(false));
+
+$('reset').addEventListener('click', () => {
+  const defaults = {
+    shares:18321, strike:2.5473, fmv:10.2, buyPct:35, buyPrice:10.2, fx:90,
+    regime:'new', income:12000000, customRate:35.88, cess:4, ltcg:12.5, stcg:35.88,
+    cgSurcharge:15, tcsRate:20, threshold:1000000, priorLrs:0, lrsLimit:250000,
+    window:3, days:90, formerCash:'unknown', buffer:1000000, layoff:15,
+    formerBuy:'unknown', merchant:'no', cashless:'yes', startup:'no'
+  };
+  Object.entries(defaults).forEach(([k, val]) => $(k).value = val);
+  milestones = [
+    { label: 'Dec 2026', price: 10.20, months: 0 },
+    { label: 'Dec 2027', price: 14.50, months: 12 },
+    { label: 'Dec 2028', price: 20.00, months: 24 },
+    { label: 'Dec 2029', price: 25.00, months: 36 },
+    { label: 'Dec 2030', price: 30.00, months: 48 }
+  ];
+  document.querySelector('input[name=pick][value="1"]').checked = true;
+  render(true);
+});
+
+$('download').addEventListener('click', () => {
+  const c = calc();
+  const rows = [
+    ['Metric', 'Option 1', 'Option 2', 'Option 3', 'Option 4'],
+    ['Cash received today (INR)', ...c.byOpt.map(o => Math.round(o.cashToday))],
+    ['Funds required today (INR)', ...c.byOpt.map(o => Math.round(o.fundsReq))],
+    ['Options remaining', ...c.byOpt.map(o => Math.round(o.optsRemaining))],
+    ['Owned shares today', ...c.byOpt.map(o => Math.round(o.sharesOwned))],
+    ['Unexercised intrinsic value (INR)', ...c.byOpt.map(o => Math.round(o.intrinsicVal))],
+    ['Risk score (0-100)', ...c.byOpt.map(o => o.risk.score)],
+    ...milestones.map((m, idx) => [`Net wealth ${m.label} ($${m.price}) INR`, ...c.byOpt.map(o => Math.round(o.wealthSeries[idx]))])
+  ];
+  const csv = rows.map(r => r.map(x => '"' + String(x).replaceAll('"', '""') + '"').join(',')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'esop-decision-studio-4-options.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+render(true);
+</script>
+</body>
+</html>
